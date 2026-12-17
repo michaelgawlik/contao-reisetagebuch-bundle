@@ -1,0 +1,40 @@
+{
+    "name": "michaelgawlik/contao-reisetagebuch-bundle",
+    "description": "Reisetagebuch für Contao: Reisen und Reisepunkte mit Karte, Fotos, Videos und Mitreisenden.",
+    "license": "proprietary",
+    "type": "contao-bundle",
+    "require": {
+        "php": "^8.5",
+        "contao/core-bundle": "^6.0",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0"
+    },
+    "require-dev": {
+        "contao/manager-plugin": "^2.3.1",
+        "phpunit/phpunit": "^12.4"
+    },
+    "conflict": {
+        "contao/manager-plugin": "<2.0 || >=3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "MichaelGawlik\\ReisetagebuchBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MichaelGawlik\\ReisetagebuchBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "contao-manager-plugin": "MichaelGawlik\\ReisetagebuchBundle\\ContaoManager\\Plugin"
+    },
+    "config": {
+        "allow-plugins": {
+            "contao-components/installer": true,
+            "contao/manager-plugin": true,
+            "php-http/discovery": false
+        }
+    }
+}
