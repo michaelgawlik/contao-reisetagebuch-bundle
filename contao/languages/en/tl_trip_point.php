@@ -27,3 +27,4 @@ $GLOBALS['TL_LANG']['tl_trip_point']['types'] = ['Differing trip type', 'Empty =
 $GLOBALS['TL_LANG']['tl_trip_point']['gpx'] = ['Route to here (GPX)', 'Only refines the line on the map and provides the elevation profile.'];
 $GLOBALS['TL_LANG']['tl_trip_point']['published'] = ['Show on website', 'Off = draft, only visible in the back end.'];
 $GLOBALS['TL_LANG']['tl_trip_point']['tstamp'] = ['Last modified', ''];
+$GLOBALS['TL_LANG']['tl_trip_point']['locationPicker'] = ['Find place', ''];

@@ -64,7 +64,7 @@ $GLOBALS['TL_DCA']['tl_trip_point'] = [
     ],
 
     'palettes' => [
-        'default' => '{location_legend},lat,lng,place,address,country,countryManual;{title_legend},date,title,alias,author;{media_legend},images,videoFiles,videoLinks;{companion_legend},companions;{extra_legend:hide},types,gpx;{publish_legend},published',
+        'default' => '{location_legend},locationPicker,lat,lng,place,address,country,countryManual;{title_legend},date,title,alias,author;{media_legend},images,videoFiles,videoLinks;{companion_legend},companions;{extra_legend:hide},types,gpx;{publish_legend},published',
     ],
 
     'fields' => [
@@ -109,14 +109,18 @@ $GLOBALS['TL_DCA']['tl_trip_point'] = [
             'sql' => ['type' => 'integer', 'unsigned' => true, 'default' => 0],
             'relation' => ['type' => 'hasOne', 'load' => 'lazy'],
         ],
+        // Orts-Widget (Karte, Suche, Koordinaten, Standort) – schreibt in lat, lng, place, address, country
+        'locationPicker' => [
+            'exclude' => false,
+        ],
         'lat' => [
             'inputType' => 'text',
-            'eval' => ['mandatory' => true, 'rgxp' => 'digit', 'maxlength' => 12, 'tl_class' => 'w25'],
+            'eval' => ['mandatory' => true, 'rgxp' => 'digit', 'maxlength' => 12, 'tl_class' => 'w50'],
             'sql' => ['type' => 'decimal', 'precision' => 10, 'scale' => 7, 'notnull' => false],
         ],
         'lng' => [
             'inputType' => 'text',
-            'eval' => ['mandatory' => true, 'rgxp' => 'digit', 'maxlength' => 12, 'tl_class' => 'w25'],
+            'eval' => ['mandatory' => true, 'rgxp' => 'digit', 'maxlength' => 12, 'tl_class' => 'w50'],
             'sql' => ['type' => 'decimal', 'precision' => 10, 'scale' => 7, 'notnull' => false],
         ],
         'place' => [
@@ -134,7 +138,7 @@ $GLOBALS['TL_DCA']['tl_trip_point'] = [
             'filter' => true,
             'inputType' => 'select',
             'options_callback' => static fn () => System::getContainer()->get('contao.intl.countries')->getCountries(),
-            'eval' => ['includeBlankOption' => true, 'chosen' => true, 'tl_class' => 'w50'],
+            'eval' => ['includeBlankOption' => true, 'tl_class' => 'w50'],
             'sql' => ['type' => 'string', 'length' => 8, 'default' => ''],
         ],
         // Gesetzt, wenn das Land von Hand korrigiert wurde – dann überschreibt die Automatik es nicht.

@@ -1,0 +1,34 @@
+/* <trip-location-picker> – passt sich dem hellen und dunklen Contao-Backend an */
+trip-location-picker { display: block; margin: 4px 0 8px; }
+.tlp { display: grid; grid-template-columns: minmax(0, 1fr) 300px; border: 1px solid var(--border, #cfd4da); border-radius: 6px; overflow: hidden; }
+.tlp-map { position: relative; min-height: 360px; background: #ece6da; }
+.tlp-canvas { position: absolute; inset: 0; }
+.tlp-hint { position: absolute; left: 8px; bottom: 22px; z-index: 2; padding: 3px 10px; border-radius: 99px; background: rgb(255 255 255 / .9); color: #555; font-size: 11px; pointer-events: none; }
+.tlp-error { padding: 20px; color: #a33; }
+.tlp-side { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-left: 1px solid var(--border, #cfd4da); }
+.tlp-search { position: relative; }
+.tlp-search input { width: 100%; }
+.tlp-results { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); display: none; max-height: 280px; overflow: auto; border: 1px solid var(--border, #cfd4da); border-radius: 6px; background: var(--form-bg, #fff); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.tlp-results.is-open { display: block; }
+.tlp-results button { display: block; width: 100%; padding: 7px 10px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.tlp-results button:hover, .tlp-results button.is-active { background: rgb(244 124 0 / .14); }
+.tlp-results small { display: block; opacity: .65; }
+.tlp-msg { padding: 8px 10px; opacity: .7; }
+.tlp-geo { width: 100%; }
+.tlp-found { display: flex; flex-direction: column; gap: 2px; padding: 10px; border: 1px solid var(--border, #cfd4da); border-radius: 6px; font-size: 12px; }
+.tlp-found strong { font-size: 14px; }
+.tlp-found.is-empty { opacity: .7; text-align: center; border-style: dashed; }
+.tlp-coord { opacity: .65; font-variant-numeric: tabular-nums; }
+.tlp-country { align-self: flex-start; margin-top: 4px; padding: 1px 8px; border-radius: 99px; background: rgb(58 138 79 / .15); }
+.tlp-country.is-manual { background: rgb(244 124 0 / .18); }
+.tlp-warn { color: #c33; margin-top: 4px; }
+.tlp-pin { width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #c4502f; border: 3px solid #fff; box-shadow: 0 3px 10px rgb(0 0 0 / .3); cursor: grab; }
+.tlp-old { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #c4502f; color: #c4502f; font: 700 9px/14px sans-serif; text-align: center; }
+@media (max-width: 900px) {
+    .tlp { grid-template-columns: 1fr; }
+    .tlp-map { min-height: 280px; }
+    .tlp-side { border-left: 0; border-top: 1px solid var(--border, #cfd4da); }
+}
+.tlp-credit { position: absolute; right: 0; bottom: 0; z-index: 2; padding: 1px 6px; background: rgb(255 255 255 / .8); color: #444; font-size: 10px; border-top-left-radius: 4px; }
+.tlp-credit a { color: inherit; }
+.tlp-geo[hidden] { display: none; }

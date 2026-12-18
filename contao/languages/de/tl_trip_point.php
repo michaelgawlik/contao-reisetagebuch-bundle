@@ -13,7 +13,7 @@ $GLOBALS['TL_LANG']['tl_trip_point']['lat'] = ['Breitengrad', 'z. B. 12.0316'];
 $GLOBALS['TL_LANG']['tl_trip_point']['lng'] = ['Längengrad', 'z. B. 39.0411'];
 $GLOBALS['TL_LANG']['tl_trip_point']['place'] = ['Ort', 'Name des Ortes, wie er angezeigt wird.'];
 $GLOBALS['TL_LANG']['tl_trip_point']['address'] = ['Adresse', 'Optional.'];
-$GLOBALS['TL_LANG']['tl_trip_point']['country'] = ['Land', 'Wird später automatisch aus den Koordinaten bestimmt.'];
+$GLOBALS['TL_LANG']['tl_trip_point']['country'] = ['Land', 'Wird automatisch aus dem Ort bestimmt. Änderst du es von Hand, bleibt es so.'];
 $GLOBALS['TL_LANG']['tl_trip_point']['countryManual'] = ['Land von Hand gesetzt', 'Die Automatik überschreibt das Land dann nicht.'];
 $GLOBALS['TL_LANG']['tl_trip_point']['date'] = ['Datum und Uhrzeit', 'Mehrere Punkte pro Tag sind möglich.'];
 $GLOBALS['TL_LANG']['tl_trip_point']['title'] = ['Überschrift', 'z. B. „Mit dem Bus zum Blauen Nil“.'];
@@ -27,3 +27,4 @@ $GLOBALS['TL_LANG']['tl_trip_point']['types'] = ['Abweichende Reiseart', 'Leer =
 $GLOBALS['TL_LANG']['tl_trip_point']['gpx'] = ['Weg hierher (GPX)', 'Verfeinert nur die Linie auf der Karte und liefert das Höhenprofil.'];
 $GLOBALS['TL_LANG']['tl_trip_point']['published'] = ['Auf der Seite zeigen', 'Aus = Entwurf, nur im Backend sichtbar.'];
 $GLOBALS['TL_LANG']['tl_trip_point']['tstamp'] = ['Zuletzt geändert', ''];
+$GLOBALS['TL_LANG']['tl_trip_point']['locationPicker'] = ['Ort finden', ''];
