@@ -6,7 +6,7 @@ use Contao\DataContainer;
 use Contao\DC_Table;
 
 /*
- * Mitreisende: wiederverwendbare Personen, nur Name und optionaler Profil-Link.
+ * Mitreisende: global für alle Reisen angelegt, wiederverwendbar – nur Name und optionaler Profil-Link.
  */
 $GLOBALS['TL_DCA']['tl_trip_companion'] = [
     'config' => [
@@ -25,7 +25,9 @@ $GLOBALS['TL_DCA']['tl_trip_companion'] = [
         'sorting' => [
             'mode' => DataContainer::MODE_SORTED,
             'fields' => ['name'],
-            'flag' => DataContainer::SORT_INITIAL_LETTER_ASC,
+            // einfache alphabetische Liste, ohne Gruppen-Überschriften (Contao-Option disableGrouping)
+            'flag' => DataContainer::SORT_ASC,
+            'disableGrouping' => true,
             'panelLayout' => 'search,limit',
             'defaultSearchField' => 'name',
         ],

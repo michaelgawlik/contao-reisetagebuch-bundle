@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace MichaelGawlik\ReisetagebuchBundle\Tests\Media;
 
 use MichaelGawlik\ReisetagebuchBundle\Media\CaptureTimeReader;
-use MichaelGawlik\ReisetagebuchBundle\Media\ImageOrder;
+use MichaelGawlik\ReisetagebuchBundle\Media\MediaOrder;
 use PHPUnit\Framework\TestCase;
 
-class ImageOrderTest extends TestCase
+class MediaOrderTest extends TestCase
 {
     public function testSortsByCaptureTime(): void
     {
-        $order = ImageOrder::byCaptureTime([
+        $order = MediaOrder::byCaptureTime([
             ['key' => 'c', 'name' => 'a.jpg', 'captured' => 300],
             ['key' => 'a', 'name' => 'z.jpg', 'captured' => 100],
             ['key' => 'b', 'name' => 'm.jpg', 'captured' => 200],
@@ -23,7 +23,7 @@ class ImageOrderTest extends TestCase
 
     public function testImagesWithoutCaptureTimeGoLastByName(): void
     {
-        $order = ImageOrder::byCaptureTime([
+        $order = MediaOrder::byCaptureTime([
             ['key' => 'x10', 'name' => 'bild-10.jpg', 'captured' => null],
             ['key' => 'early', 'name' => 'zzz.jpg', 'captured' => 100],
             ['key' => 'x2', 'name' => 'bild-2.jpg', 'captured' => null],
@@ -34,7 +34,7 @@ class ImageOrderTest extends TestCase
 
     public function testSameCaptureTimeFallsBackToNaturalName(): void
     {
-        $order = ImageOrder::byCaptureTime([
+        $order = MediaOrder::byCaptureTime([
             ['key' => 'b', 'name' => 'IMG (26).JPG', 'captured' => 500],
             ['key' => 'a', 'name' => 'IMG (25).JPG', 'captured' => 500],
         ]);

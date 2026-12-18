@@ -5,17 +5,32 @@ declare(strict_types=1);
 namespace MichaelGawlik\ReisetagebuchBundle\Media;
 
 /**
- * Liest die Aufnahmezeit eines Fotos aus den EXIF-Daten (PHP-Erweiterung exif).
+ * Liest die Aufnahmezeit von Fotos und Videos – ohne zusätzliche Bibliothek.
  *
- * Bewusst nur DateTimeOriginal bzw. DateTimeDigitized: „DateTime“ ist der Zeitpunkt der letzten
- * Bearbeitung und würde z. B. ein später nachbearbeitetes Foto ans Ende der Reise schieben.
- * Ohne exif-Erweiterung oder EXIF-Daten gibt es null – die Sortierung fällt dann auf den Dateinamen zurück.
+ * Fotos: EXIF (PHP-Erweiterung exif), bewusst nur DateTimeOriginal bzw. DateTimeDigitized.
+ * „DateTime“ ist der Zeitpunkt der letzten Bearbeitung und würde z. B. ein später
+ * nachbearbeitetes Foto ans Ende der Reise schieben.
+ *
+ * Videos (MP4, M4V, MOV – Handys und die meisten Kameras): Erstellzeit aus dem Kopf der Datei
+ * (Atom „mvhd“, Sekunden seit 1904, UTC).
+ *
+ * Ohne Daten gibt es null – die Sortierung fällt dann auf den Dateinamen zurück.
  */
 class CaptureTimeReader
 {
+    private const SECONDS_1904_TO_1970 = 2082844800;
+
     public function read(string $path): int|null
     {
-        if (!\function_exists('exif_read_data') || !is_file($path) || !preg_match('/\.(jpe?g|tiff?|heic|heif)$/i', $path)) {
+        if (!is_file($path)) {
+            return null;
+        }
+
+        if (preg_match('/\.(mp4|m4v|mov)$/i', $path)) {
+            return self::readQuickTime($path);
+        }
+
+        if (!\function_exists('exif_read_data') || !preg_match('/\.(jpe?g|tiff?|heic|heif)$/i', $path)) {
             return null;
         }
 
@@ -29,6 +44,93 @@ class CaptureTimeReader
             if ($time = self::parse($exif[$key] ?? null)) {
                 return $time;
             }
+        }
+
+        return null;
+    }
+
+    /**
+     * Erstellzeit aus dem „mvhd“-Atom innerhalb von „moov“ (ISO-BMFF/QuickTime).
+     */
+    public static function readQuickTime(string $path): int|null
+    {
+        $handle = @fopen($path, 'rb');
+
+        if (false === $handle) {
+            return null;
+        }
+
+        try {
+            $moov = self::findAtom($handle, 'moov', 0, (int) filesize($path));
+
+            if (null === $moov) {
+                return null;
+            }
+
+            $mvhd = self::findAtom($handle, 'mvhd', $moov[0], $moov[1]);
+
+            if (null === $mvhd) {
+                return null;
+            }
+
+            fseek($handle, $mvhd[0]);
+            $head = fread($handle, 12);
+
+            if (false === $head || \strlen($head) < 8) {
+                return null;
+            }
+
+            $version = \ord($head[0]);
+            $seconds = 1 === $version
+                ? unpack('J', substr($head, 4, 8))[1]
+                : unpack('N', substr($head, 4, 4))[1];
+
+            return $seconds > self::SECONDS_1904_TO_1970 ? $seconds - self::SECONDS_1904_TO_1970 : null;
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    /**
+     * Sucht ein Atom zwischen $start und $end und liefert [Inhaltsbeginn, Inhaltsende].
+     *
+     * @param resource $handle
+     *
+     * @return array{0: int, 1: int}|null
+     */
+    private static function findAtom($handle, string $type, int $start, int $end): array|null
+    {
+        $pos = $start;
+
+        while ($pos + 8 <= $end) {
+            fseek($handle, $pos);
+            $header = fread($handle, 8);
+
+            if (false === $header || \strlen($header) < 8) {
+                return null;
+            }
+
+            $size = unpack('N', substr($header, 0, 4))[1];
+            $name = substr($header, 4, 4);
+            $headerSize = 8;
+
+            if (1 === $size) {
+                $large = fread($handle, 8);
+                $size = false === $large ? 0 : unpack('J', $large)[1];
+                $headerSize = 16;
+            } elseif (0 === $size) {
+                $size = $end - $pos;
+            }
+
+            if ($size < $headerSize) {
+                return null;
+            }
+
+            if ($name === $type) {
+                return [$pos + $headerSize, min($pos + $size, $end)];
+            }
+
+            $pos += $size;
         }
 
         return null;

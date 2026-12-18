@@ -62,7 +62,7 @@ class TripUpdater implements ResetInterface
 
     public function refresh(int $tripId): void
     {
-        $trip = $this->connection->fetchAssociative('SELECT id, types FROM tl_trip WHERE id = ?', [$tripId]);
+        $trip = $this->connection->fetchAssociative('SELECT id, types, companions FROM tl_trip WHERE id = ?', [$tripId]);
 
         if (false === $trip) {
             return;
@@ -74,22 +74,26 @@ class TripUpdater implements ResetInterface
         );
 
         $tripTypes = $this->ids($trip['types']);
+        $tripCompanions = $this->ids($trip['companions']);
         $points = array_map(fn (array $row): array => [
             'published' => (bool) $row['published'],
             'country' => (string) $row['country'],
             'date' => (int) $row['date'],
             'types' => $this->ids($row['types']),
+            'companions' => $this->ids($row['companions']),
         ], $rows);
 
-        $summary = $this->calculator->calculate($tripTypes, $points);
+        $summary = $this->calculator->calculate($tripTypes, $points, $tripCompanions);
 
         $this->connection->update('tl_trip', [
             'countries' => serialize($summary->countries),
             'startDate' => $summary->startDate,
             'filterTypes' => serialize($summary->filterTypes),
+            'filterCompanions' => serialize($summary->filterCompanions),
         ], ['id' => $tripId]);
 
         $this->replaceRelations('tl_trip_trip_type', 'trip_id', $tripId, 'type_id', $tripTypes);
+        $this->replaceRelations('tl_trip_trip_companion', 'trip_id', $tripId, 'companion_id', $tripCompanions);
 
         foreach ($rows as $row) {
             $pointId = (int) $row['id'];
@@ -121,6 +125,7 @@ class TripUpdater implements ResetInterface
         $this->connection->executeStatement('DELETE FROM tl_trip_trip_type WHERE trip_id NOT IN (SELECT id FROM tl_trip) OR type_id NOT IN (SELECT id FROM tl_trip_type)');
         $this->connection->executeStatement('DELETE FROM tl_trip_point_trip_type WHERE point_id NOT IN (SELECT id FROM tl_trip_point) OR type_id NOT IN (SELECT id FROM tl_trip_type)');
         $this->connection->executeStatement('DELETE FROM tl_trip_point_companion WHERE point_id NOT IN (SELECT id FROM tl_trip_point) OR companion_id NOT IN (SELECT id FROM tl_trip_companion)');
+        $this->connection->executeStatement('DELETE FROM tl_trip_trip_companion WHERE trip_id NOT IN (SELECT id FROM tl_trip) OR companion_id NOT IN (SELECT id FROM tl_trip_companion)');
     }
 
     /**

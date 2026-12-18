@@ -64,7 +64,7 @@ $GLOBALS['TL_DCA']['tl_trip_point'] = [
     ],
 
     'palettes' => [
-        'default' => '{location_legend},locationPicker,lat,lng,place,address,country,countryManual;{title_legend},date,title,alias,author;{media_legend},images,imagesSortBy,videoFiles,videoLinks;{companion_legend},companions;{extra_legend:hide},types,gpx;{publish_legend},published',
+        'default' => '{location_legend},locationPicker,lat,lng,place,address,country,countryManual;{title_legend},date,title,alias,author;{media_legend},mediaUpload,media,videoPosters,mediaSortBy,videoLinks;{companion_legend},companions;{extra_legend:hide},types,gpx;{publish_legend},published',
     ],
 
     'fields' => [
@@ -147,34 +147,53 @@ $GLOBALS['TL_DCA']['tl_trip_point'] = [
             'eval' => ['tl_class' => 'w50 m12'],
             'sql' => ['type' => 'boolean', 'default' => false],
         ],
-        'images' => [
+        // Fotos und Videos gleich behandelt: eine Auswahl, eine Reihenfolge (wie Contaos Galerie + Player)
+        'media' => [
             'inputType' => 'fileTree',
-            'eval' => ['multiple' => true, 'fieldType' => 'checkbox', 'filesOnly' => true, 'isGallery' => true, 'isSortable' => true, 'extensions' => '%contao.image.valid_extensions%', 'tl_class' => 'clr'],
+            'eval' => ['multiple' => true, 'fieldType' => 'checkbox', 'filesOnly' => true, 'isSortable' => true, 'extensions' => '%contao.image.valid_extensions%', 'tl_class' => 'clr'], // kein isGallery: der Galerie-Modus blendet Videos aus. + Videoformate, siehe TripPointFormListener::addVideoExtensions()
             'sql' => ['type' => 'blob', 'length' => AbstractMySQLPlatform::LENGTH_LIMIT_BLOB, 'notnull' => false],
         ],
-        // Reihenfolge der Bilder: nach Aufnahmezeit (beim Speichern) oder manuell (per Ziehen)
-        'imagesSortBy' => [
+        // Reihenfolge der Fotos & Videos: nach Aufnahmezeit, bis von Hand sortiert wird
+        'mediaSortBy' => [
             'inputType' => 'select',
             'options' => ['captured', 'custom'],
-            'reference' => &$GLOBALS['TL_LANG']['tl_trip_point']['imagesSortByOptions'],
+            'reference' => &$GLOBALS['TL_LANG']['tl_trip_point']['mediaSortByOptions'],
             'eval' => ['tl_class' => 'w50 clr'],
             'sql' => ['type' => 'string', 'length' => 16, 'default' => 'captured'],
         ],
-        'videoFiles' => [
-            'inputType' => 'fileTree',
-            'eval' => ['multiple' => true, 'fieldType' => 'checkbox', 'filesOnly' => true, 'isSortable' => true, 'extensions' => 'mp4,m4v,mov,webm', 'tl_class' => 'clr'],
-            'sql' => ['type' => 'blob', 'length' => AbstractMySQLPlatform::LENGTH_LIMIT_BLOB, 'notnull' => false],
+        // Fotos & Videos direkt hochladen, z. B. vom Smartphone (Contao-Upload-Feld, mehrere Dateien).
+        // Kein eigener Datenbankwert: die Dateien wandern in den Ordner des Punkts und landen in „media“.
+        'mediaUpload' => [
+            'inputType' => 'tripMediaUpload',
+            'eval' => ['tl_class' => 'clr'],
         ],
+        // Vorschaubilder der Videos: werden beim Öffnen im Browser erzeugt (siehe video-poster.js)
+        'videoPosters' => [
+            'exclude' => false,
+        ],
+        // Optional: Links zu Videos (YouTube, Vimeo, PeerTube …) – Liste mit beliebig vielen Zeilen, sortierbar
         'videoLinks' => [
-            'inputType' => 'listWizard',
-            'eval' => ['rgxp' => 'url', 'allowHtml' => false, 'tl_class' => 'clr'],
-            'sql' => ['type' => 'blob', 'length' => AbstractMySQLPlatform::LENGTH_LIMIT_BLOB, 'notnull' => false],
+            'inputType' => 'rowWizard',
+            'fields' => [
+                'url' => [
+                    'label' => &$GLOBALS['TL_LANG']['tl_trip_point']['videoLinkUrl'],
+                    'inputType' => 'text',
+                    'eval' => ['rgxp' => 'url', 'decodeEntities' => true, 'maxlength' => 2048],
+                ],
+                'title' => [
+                    'label' => &$GLOBALS['TL_LANG']['tl_trip_point']['videoLinkTitle'],
+                    'inputType' => 'text',
+                    'eval' => ['maxlength' => 255],
+                ],
+            ],
+            'eval' => ['tl_class' => 'clr'],
+            'sql' => ['type' => 'text', 'notnull' => false],
         ],
         'companions' => [
             'filter' => true,
             'inputType' => 'select',
             'foreignKey' => 'tl_trip_companion.name',
-            'eval' => ['multiple' => true, 'chosen' => true, 'tl_class' => 'clr'],
+            'eval' => ['multiple' => true, 'chosen' => true, 'tl_class' => 'clr wizard'],
             'sql' => ['type' => 'blob', 'length' => AbstractMySQLPlatform::LENGTH_LIMIT_BLOB, 'notnull' => false],
             'relation' => ['type' => 'hasMany', 'load' => 'lazy'],
         ],

@@ -56,7 +56,7 @@ $GLOBALS['TL_DCA']['tl_trip'] = [
     ],
 
     'palettes' => [
-        'default' => '{title_legend},title,alias,status;{teaser_legend},teaser,heroImage;{type_legend},types;{derived_legend:hide},countries,startDate,filterTypes;{publish_legend},published',
+        'default' => '{title_legend},title,alias,status;{teaser_legend},teaser,heroImage;{type_legend},types;{companion_legend},companions;{derived_legend:hide},countries,startDate,filterTypes,filterCompanions;{publish_legend},published',
     ],
 
     'fields' => [
@@ -105,6 +105,15 @@ $GLOBALS['TL_DCA']['tl_trip'] = [
             'sql' => ['type' => 'blob', 'length' => AbstractMySQLPlatform::LENGTH_LIMIT_BLOB, 'notnull' => false],
             'relation' => ['type' => 'hasMany', 'load' => 'lazy'],
         ],
+        // Mitreisende der ganzen Reise (globale Liste tl_trip_companion). Punkte können eigene haben.
+        'companions' => [
+            'filter' => true,
+            'inputType' => 'select',
+            'foreignKey' => 'tl_trip_companion.name',
+            'eval' => ['multiple' => true, 'chosen' => true, 'tl_class' => 'clr wizard'],
+            'sql' => ['type' => 'blob', 'length' => AbstractMySQLPlatform::LENGTH_LIMIT_BLOB, 'notnull' => false],
+            'relation' => ['type' => 'hasMany', 'load' => 'lazy'],
+        ],
         // Abgeleitet: Länder (ISO-Codes) aller veröffentlichten Punkte
         'countries' => [
             'inputType' => 'text',
@@ -123,6 +132,10 @@ $GLOBALS['TL_DCA']['tl_trip'] = [
         'filterTypes' => [
             'inputType' => 'text',
             'eval' => ['readonly' => true, 'doNotCopy' => true, 'tl_class' => 'clr'],
+            'sql' => ['type' => 'blob', 'length' => AbstractMySQLPlatform::LENGTH_LIMIT_BLOB, 'notnull' => false],
+        ],
+        // Abgeleitet: Mitreisende der Reise ∪ Mitreisende der veröffentlichten Punkte
+        'filterCompanions' => [
             'sql' => ['type' => 'blob', 'length' => AbstractMySQLPlatform::LENGTH_LIMIT_BLOB, 'notnull' => false],
         ],
         'published' => [

@@ -19,3 +19,7 @@ $GLOBALS['TL_LANG']['tl_trip']['countries'] = ['Countries', 'Calculated from the
 $GLOBALS['TL_LANG']['tl_trip']['startDate'] = ['Start', 'Date of the first stop. Trips are sorted by it.'];
 $GLOBALS['TL_LANG']['tl_trip']['filterTypes'] = ['Trip types for filtering', 'Trip types of the trip plus differing types of its stops.'];
 $GLOBALS['TL_LANG']['tl_trip']['published'] = ['Publish trip', 'Show the trip on the website.'];
+
+$GLOBALS['TL_LANG']['tl_trip']['companion_legend'] = 'Who was there?';
+$GLOBALS['TL_LANG']['tl_trip']['companions'] = ['Companions of the trip', 'Who was there for the whole trip. Single stops may have their own companions. Create new ones via the pencil icon or under Travel journal › Companions.'];
+$GLOBALS['TL_LANG']['tl_trip']['filterCompanions'] = ['Companions for filtering', 'Companions of the trip plus those of its published stops.'];

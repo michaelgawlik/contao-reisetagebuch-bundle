@@ -7,6 +7,7 @@ use MichaelGawlik\ReisetagebuchBundle\Model\TripCompanionModel;
 use MichaelGawlik\ReisetagebuchBundle\Model\TripModel;
 use MichaelGawlik\ReisetagebuchBundle\Model\TripPointModel;
 use MichaelGawlik\ReisetagebuchBundle\Model\TripTypeModel;
+use MichaelGawlik\ReisetagebuchBundle\Widget\MediaUploadWidget;
 
 // Backend: eigene Gruppe ganz oben – das Reisetagebuch ist der Kern der Seite
 ArrayUtil::arrayInsert($GLOBALS['BE_MOD'], 0, [
@@ -25,3 +26,6 @@ $GLOBALS['TL_MODELS']['tl_trip'] = TripModel::class;
 $GLOBALS['TL_MODELS']['tl_trip_point'] = TripPointModel::class;
 $GLOBALS['TL_MODELS']['tl_trip_companion'] = TripCompanionModel::class;
 $GLOBALS['TL_MODELS']['tl_trip_type'] = TripTypeModel::class;
+
+// Backend-Widget: Fotos & Videos hochladen (abgeleitet von Contaos Upload-Widget)
+$GLOBALS['BE_FFL']['tripMediaUpload'] = MediaUploadWidget::class;

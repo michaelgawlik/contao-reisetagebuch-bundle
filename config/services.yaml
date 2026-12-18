@@ -8,5 +8,6 @@ services:
         exclude:
             - ../src/ContaoManager/
             - ../src/Model/
+            - ../src/Widget/
             - ../src/Trip/TripSummary.php
             - ../src/ReisetagebuchBundle.php

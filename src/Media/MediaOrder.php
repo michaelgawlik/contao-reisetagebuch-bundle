@@ -10,7 +10,7 @@ namespace MichaelGawlik\ReisetagebuchBundle\Media;
  * - Bilder mit Aufnahmezeit zuerst, aufsteigend; gleiche Zeit → Dateiname (natürlich sortiert).
  * - Bilder ohne Aufnahmezeit danach, nach Dateiname.
  */
-final class ImageOrder
+final class MediaOrder
 {
     /**
      * @template T

@@ -6,19 +6,41 @@ namespace MichaelGawlik\ReisetagebuchBundle\EventListener\DataContainer;
 
 use Contao\CoreBundle\DependencyInjection\Attribute\AsCallback;
 use Contao\DataContainer;
+use Contao\Folder;
+use Contao\Image;
 use Contao\StringUtil;
 use Doctrine\DBAL\Connection;
+use MichaelGawlik\ReisetagebuchBundle\Security\TripPermissions;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Asset\Packages;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Routing\RouterInterface;
 
 /**
  * Bedienung des Reisepunkt-Formulars: Orts-Widget und Start mit einem Text-Element.
  */
 class TripPointFormListener
 {
+    public const VIDEO_EXTENSIONS = ['mp4', 'm4v', 'mov', 'webm'];
+
     public function __construct(
         private readonly Connection $connection,
         private readonly Packages $packages,
+        private readonly RouterInterface $router,
+        private readonly Security $security,
+        #[Autowire('%contao.image.valid_extensions%')]
+        private readonly array $imageExtensions,
     ) {
+    }
+
+    /**
+     * „Fotos & Videos“: Bildformate aus der Contao-Konfiguration plus gängige Videoformate.
+     * Wie im Contao-Core (tl_content) werden die Endungen per Callback gesetzt.
+     */
+    #[AsCallback(table: 'tl_trip_point', target: 'config.onload')]
+    public function addVideoExtensions(): void
+    {
+        $GLOBALS['TL_DCA']['tl_trip_point']['fields']['media']['eval']['extensions'] = implode(',', array_unique([...$this->imageExtensions, ...self::VIDEO_EXTENSIONS]));
     }
 
     /**
@@ -58,6 +80,70 @@ class TripPointFormListener
             htmlspecialchars(json_encode(array_values($countries), JSON_THROW_ON_ERROR)),
             $lang,
         );
+    }
+
+    /**
+     * Vorschaubilder der eigenen Videos: listet die Videos der Galerie und lässt fehlende
+     * Vorschaubilder im Browser erzeugen (<trip-video-posters>).
+     */
+    #[AsCallback(table: 'tl_trip_point', target: 'fields.videoPosters.input_field')]
+    public function renderVideoPosters(DataContainer $dc): string
+    {
+        $uuids = StringUtil::deserialize($dc->getCurrentRecord()['media'] ?? null, true);
+        $videos = [];
+
+        foreach ($uuids as $uuid) {
+            $file = $this->connection->fetchAssociative('SELECT uuid, path, extension, tripPoster FROM tl_files WHERE uuid = ?', [$uuid]);
+
+            if (false === $file || !\in_array(strtolower((string) $file['extension']), self::VIDEO_EXTENSIONS, true)) {
+                continue;
+            }
+
+            $poster = $file['tripPoster'] ? $this->connection->fetchOne('SELECT path FROM tl_files WHERE uuid = ?', [$file['tripPoster']]) : null;
+
+            $videos[] = [
+                'uuid' => StringUtil::binToUuid($file['uuid']),
+                'name' => basename((string) $file['path']),
+                'url' => '/'.implode('/', array_map('rawurlencode', explode('/', (string) $file['path']))),
+                'public' => (new Folder(\dirname((string) $file['path'])))->isUnprotected(),
+                'poster' => $poster ? '/'.implode('/', array_map('rawurlencode', explode('/', (string) $poster))) : null,
+            ];
+        }
+
+        if (!$videos) {
+            return '';
+        }
+
+        [$label, $help] = $GLOBALS['TL_LANG']['tl_trip_point']['videoPosters'] ?? ['Vorschaubilder', ''];
+
+        return \sprintf(
+            '<div class="widget clr"><h3>%s</h3><script src="%s" defer></script><style>.tvp{list-style:none;margin:4px 0;padding:0;display:grid;gap:6px}.tvp li{display:flex;align-items:center;gap:10px}.tvp-thumb{width:96px;height:54px;display:grid;place-items:center;border-radius:4px;background:rgb(128 128 128/.2);overflow:hidden}.tvp-thumb img{width:100%%;height:100%%;object-fit:cover}.tvp-state{opacity:.7;font-size:.9em}.tvp li.is-done .tvp-state{color:#3a8a4f;opacity:1}.tvp li.is-failed .tvp-state{color:#c33;opacity:1}</style><trip-video-posters data-videos="%s" data-point="%d" data-endpoint="%s" data-lang="%s"></trip-video-posters><p class="tl_help tl_tip">%s</p></div>',
+            StringUtil::specialchars($label),
+            htmlspecialchars($this->asset('video-poster.js')),
+            htmlspecialchars(json_encode($videos, JSON_THROW_ON_ERROR)),
+            (int) $dc->id,
+            htmlspecialchars($this->router->generate('reisetagebuch_video_poster')),
+            str_starts_with((string) ($GLOBALS['TL_LANGUAGE'] ?? 'de'), 'de') ? 'de' : 'en',
+            StringUtil::specialchars($help),
+        );
+    }
+
+    /**
+     * Stift-Symbol neben „Mitreisende“: öffnet die Verwaltung der Mitreisenden im Popup –
+     * wie Contao es neben Modul- und Formularauswahl macht.
+     */
+    #[AsCallback(table: 'tl_trip_point', target: 'fields.companions.wizard')]
+    #[AsCallback(table: 'tl_trip', target: 'fields.companions.wizard')]
+    public function companionsWizard(): string
+    {
+        if (!$this->security->isGranted(TripPermissions::USER_CAN_ACCESS_COMPANIONS)) {
+            return '';
+        }
+
+        $title = $GLOBALS['TL_LANG']['tl_trip_point']['editCompanions'] ?? 'Mitreisende';
+        $href = $this->router->generate('contao_backend', ['do' => 'trip_companions', 'popup' => '1', 'nb' => '1']);
+
+        return ' <a href="'.StringUtil::specialcharsUrl($href).'" onclick="Backend.openModalIframe({\'title\':\''.StringUtil::specialchars(str_replace(['\\', "'"], ['\\\\', "\\'"], $title)).'\',\'url\':this.href});return false">'.Image::getHtml('edit.svg', $title).'</a>';
     }
 
     /**

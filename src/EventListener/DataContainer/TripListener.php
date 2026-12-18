@@ -85,6 +85,15 @@ class TripListener
         return $this->readonlyWidget('filterTypes', $names ? implode(', ', $names) : '–');
     }
 
+    #[AsCallback(table: 'tl_trip', target: 'fields.filterCompanions.input_field')]
+    public function showFilterCompanions(DataContainer $dc): string
+    {
+        $ids = array_map(intval(...), StringUtil::deserialize($dc->getCurrentRecord()['filterCompanions'] ?? null, true));
+        $names = $ids ? $this->connection->fetchFirstColumn('SELECT name FROM tl_trip_companion WHERE id IN (?) ORDER BY name', [$ids], [ArrayParameterType::INTEGER]) : [];
+
+        return $this->readonlyWidget('filterCompanions', $names ? implode(', ', $names) : '–');
+    }
+
     private function formatCountries(mixed $value): string
     {
         $names = $this->countries->getCountries();

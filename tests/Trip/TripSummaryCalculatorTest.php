@@ -73,13 +73,26 @@ class TripSummaryCalculatorTest extends TestCase
         $this->assertSame([2, 5, 9], $summary->filterTypes);
     }
 
+    public function testFilterCompanionsAreTripCompanionsPlusThoseOfPublishedPoints(): void
+    {
+        // Reise mit Maik (5) und Manu (6); ein Punkt mit Fruits (9), ein Entwurf mit Anna (11)
+        $summary = new TripSummaryCalculator()->calculate([], [
+            $this->point(date: 100, companions: [9, 5]),
+            $this->point(date: 200, published: false, companions: [11]),
+        ], [6, 5]);
+
+        $this->assertSame([5, 6, 9], $summary->filterCompanions);
+    }
+
     /**
      * @param list<int> $types
      *
-     * @return array{published: bool, country: string, date: int, types: list<int>}
+     * @param list<int> $companions
+     *
+     * @return array{published: bool, country: string, date: int, types: list<int>, companions: list<int>}
      */
-    private function point(int $date, string $country = '', bool $published = true, array $types = []): array
+    private function point(int $date, string $country = '', bool $published = true, array $types = [], array $companions = []): array
     {
-        return ['published' => $published, 'country' => $country, 'date' => $date, 'types' => $types];
+        return ['published' => $published, 'country' => $country, 'date' => $date, 'types' => $types, 'companions' => $companions];
     }
 }
