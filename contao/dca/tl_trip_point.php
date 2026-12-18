@@ -64,7 +64,7 @@ $GLOBALS['TL_DCA']['tl_trip_point'] = [
     ],
 
     'palettes' => [
-        'default' => '{location_legend},locationPicker,lat,lng,place,address,country,countryManual;{title_legend},date,title,alias,author;{media_legend},images,videoFiles,videoLinks;{companion_legend},companions;{extra_legend:hide},types,gpx;{publish_legend},published',
+        'default' => '{location_legend},locationPicker,lat,lng,place,address,country,countryManual;{title_legend},date,title,alias,author;{media_legend},images,imagesSortBy,videoFiles,videoLinks;{companion_legend},companions;{extra_legend:hide},types,gpx;{publish_legend},published',
     ],
 
     'fields' => [
@@ -151,6 +151,14 @@ $GLOBALS['TL_DCA']['tl_trip_point'] = [
             'inputType' => 'fileTree',
             'eval' => ['multiple' => true, 'fieldType' => 'checkbox', 'filesOnly' => true, 'isGallery' => true, 'isSortable' => true, 'extensions' => '%contao.image.valid_extensions%', 'tl_class' => 'clr'],
             'sql' => ['type' => 'blob', 'length' => AbstractMySQLPlatform::LENGTH_LIMIT_BLOB, 'notnull' => false],
+        ],
+        // Reihenfolge der Bilder: nach Aufnahmezeit (beim Speichern) oder manuell (per Ziehen)
+        'imagesSortBy' => [
+            'inputType' => 'select',
+            'options' => ['captured', 'custom'],
+            'reference' => &$GLOBALS['TL_LANG']['tl_trip_point']['imagesSortByOptions'],
+            'eval' => ['tl_class' => 'w50 clr'],
+            'sql' => ['type' => 'string', 'length' => 16, 'default' => 'captured'],
         ],
         'videoFiles' => [
             'inputType' => 'fileTree',

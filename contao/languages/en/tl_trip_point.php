@@ -28,3 +28,5 @@ $GLOBALS['TL_LANG']['tl_trip_point']['gpx'] = ['Route to here (GPX)', 'Only refi
 $GLOBALS['TL_LANG']['tl_trip_point']['published'] = ['Show on website', 'Off = draft, only visible in the back end.'];
 $GLOBALS['TL_LANG']['tl_trip_point']['tstamp'] = ['Last modified', ''];
 $GLOBALS['TL_LANG']['tl_trip_point']['locationPicker'] = ['Find place', ''];
+$GLOBALS['TL_LANG']['tl_trip_point']['imagesSortBy'] = ['Image order', 'By capture time: sorted on save. Manual: drag the images above into order.'];
+$GLOBALS['TL_LANG']['tl_trip_point']['imagesSortByOptions'] = ['captured' => 'By capture time', 'custom' => 'Manual'];

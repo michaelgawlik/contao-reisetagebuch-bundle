@@ -28,3 +28,5 @@ $GLOBALS['TL_LANG']['tl_trip_point']['gpx'] = ['Weg hierher (GPX)', 'Verfeinert 
 $GLOBALS['TL_LANG']['tl_trip_point']['published'] = ['Auf der Seite zeigen', 'Aus = Entwurf, nur im Backend sichtbar.'];
 $GLOBALS['TL_LANG']['tl_trip_point']['tstamp'] = ['Zuletzt geändert', ''];
 $GLOBALS['TL_LANG']['tl_trip_point']['locationPicker'] = ['Ort finden', ''];
+$GLOBALS['TL_LANG']['tl_trip_point']['imagesSortBy'] = ['Reihenfolge der Bilder', 'Nach Aufnahmezeit: wird beim Speichern sortiert. Manuell: Bilder oben per Ziehen anordnen.'];
+$GLOBALS['TL_LANG']['tl_trip_point']['imagesSortByOptions'] = ['captured' => 'Nach Aufnahmezeit', 'custom' => 'Manuell'];
