@@ -6,7 +6,7 @@ Leitprinzip im Backend: „Ich bin hier, so war mein Tag.“
 - Zielversion: Contao 6 (LTS 6.3), PHP 8.5+
 - Karten und Geodienste ausschließlich Open Source (MapLibre, OpenStreetMap)
 
-Status: Grundgerüst, privat, vor Alpha.
+Status: Alpha – im Einsatz auf einer Seite, Schnittstellen können sich noch ändern.
 
 ## Lokale Entwicklung
 
