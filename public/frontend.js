@@ -337,6 +337,13 @@
         }
         prevBtn?.addEventListener('click', () => goTo(active - 1));
         nextBtn?.addEventListener('click', () => goTo(active + 1));
+        // Während des Scrollens Hover-Effekte aussetzen (gegen Flackern)
+        let scrollTimer = 0;
+        addEventListener('scroll', () => {
+            root.classList.add('is-scrolling');
+            clearTimeout(scrollTimer);
+            scrollTimer = setTimeout(() => root.classList.remove('is-scrolling'), 160);
+        }, { passive: true });
         addEventListener('scroll', measure, { passive: true });
         addEventListener('resize', measure);
 

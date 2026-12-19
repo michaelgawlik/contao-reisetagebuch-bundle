@@ -4,20 +4,27 @@
  *   .trip { --trip-accent: #2f6fc4; --trip-serif: Georgia, serif; }
  */
 .trip, .trip-list {
-    --trip-paper: #faf6ef;
-    --trip-sand: #efe7da;
-    --trip-line: #e2d8c8;
-    --trip-ink: #1f1b16;
-    --trip-muted: #7b6f60;
-    --trip-accent: #c4502f;
-    --trip-accent-soft: #f2d9cf;
+    /* Farben: warmes Papier, dunkle Tinte, Terrakotta als Akzent (Kontrast AA) */
+    --trip-paper: #fbf8f3;
+    --trip-sand: #f1eadf;
+    --trip-line: #e5dacb;
+    --trip-ink: #231d18;
+    --trip-muted: #574d44;      /* 7,8:1 auf Papier (AAA) */
+    --trip-accent: #8f2f1b;     /* 7,6:1 auf Papier, Weiß darauf 8,1:1 (AAA) */
+    --trip-accent-soft: #f5e0d7;
     --trip-bar-h: 0px;          /* Höhe einer festen Kopfzeile des Themes */
-    --trip-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --trip-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    /* Schriften: nur Systemschriften, keine Webfonts von außen */
+    --trip-serif: "Iowan Old Style", Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+    --trip-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     background: var(--trip-paper);
     color: var(--trip-ink);
-    font: 17px/1.65 var(--trip-sans);
+    font: 17px/1.7 var(--trip-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    font-kerning: normal;
 }
+.trip h1, .trip h2, .trip h3, .trip-list h1, .trip-list h2, .trip-card__title { font-feature-settings: "kern", "liga", "onum"; text-wrap: balance; }
+.trip-point__text p { text-wrap: pretty; hyphens: auto; }
 .trip *, .trip-list * { box-sizing: border-box; }
 .trip img, .trip-list img { display: block; max-width: 100%; height: auto; }
 .trip a { color: inherit; }
@@ -255,3 +262,62 @@
 @media (prefers-reduced-motion: reduce) {
     .trip-marker.active::after { animation: none; }
 }
+
+/* ---------- Variante „Noir“: Schwarz und Signalrot, Didot/Bodoni ----------
+   Einschalten: im Modul unter Experten-Einstellungen die CSS-Klasse „noir“ eintragen. */
+.trip.noir, .trip-list.noir {
+    --trip-paper: #0b0b0b;
+    --trip-sand: #161616;
+    --trip-line: #2b2b2b;
+    --trip-ink: #f5f1ec;
+    --trip-muted: #b3aca5;      /* 8,8:1 auf Schwarz (AAA) */
+    --trip-accent-text: #ff6b73; /* Rot für kleine Schrift: 7,1:1 auf Schwarz (AAA) */
+    --trip-accent: #ff2a3d;
+    --trip-accent-soft: #4a0f16;
+    --trip-serif: Didot, "Bodoni 72", "Bodoni MT", "Playfair Display", "Iowan Old Style", Georgia, serif;
+}
+.noir .trip-hero__title, .noir .trip-list__title { font-weight: 400; font-style: italic; letter-spacing: -.03em; }
+.noir .trip-point__title, .noir .trip-card__title, .noir .trip-intro h2 { font-weight: 400; letter-spacing: -.01em; }
+.noir .trip-hero::before { background: linear-gradient(180deg, rgb(0 0 0 / .35), rgb(0 0 0 / 0) 35%, rgb(11 11 11 / .95)); }
+.noir .trip-bar, .noir .trip-day__head { background: rgb(11 11 11 / .88); }
+.noir .trip-now, .noir .trip-timeline { background: rgb(11 11 11 / .9); color: var(--trip-ink); box-shadow: 0 8px 30px rgb(0 0 0 / .5); }
+.noir .trip-now__step button, .noir .trip-crew a, .noir .trip-videolinks a, .noir .trip-elevation,
+.noir .trip-filter__field summary, .noir .trip-filter__panel, .noir .trip-filter__apply { background: var(--trip-sand); color: var(--trip-ink); border-color: var(--trip-line); }
+.noir .trip-filter__option:hover { background: #222; }
+.noir .trip-tag { background: #222; color: var(--trip-ink); }
+.noir .trip-tag--differs, .noir .trip-filter__field.is-set summary { background: var(--trip-accent); color: #fff; border-color: var(--trip-accent); }
+.noir .trip-filter__field.is-set .trip-filter__label { color: rgb(255 255 255 / .75); }
+.noir .trip-marker { background: #111; color: #ddd; border-color: #555; }
+.noir .trip-day__head b, .noir .trip-year__head b, .noir .trip-now__day { font-style: italic; font-weight: 400; }
+.noir .trip-card__badge { background: #fff; color: #000; }
+/* Noir – Kontrast nach WCAG 2.2 AA: Weiß auf #ff2a3d erreicht nur 3,7:1 (zu wenig für normalen Text),
+   Schwarz auf #ff2a3d 5,3:1. Daher auf roten Flächen dunkle Schrift. Rot auf Schwarz: 5,3:1. */
+.noir .trip-tag--differs, .noir .trip-filter__field.is-set summary, .noir .trip-filter__field.is-set .trip-filter__label,
+.noir .trip-card__badge.is-live, .noir .trip-point__num, .noir .trip-marker.active, .noir .trip-start { color: #0b0b0b; }
+.noir .trip-card__badge.is-live::before { background: #0b0b0b; }
+.noir .trip-crew i { color: #0b0b0b; }
+
+/* Kontrast nach WCAG 2.2 AAA (normaler Text ≥ 7:1, große Schrift ≥ 4,5:1).
+   Signalrot #ff2a3d erreicht mit keiner Schriftfarbe 7:1 (Schwarz 5,3, Weiß 3,7) –
+   rote Flächen mit kleiner Schrift werden daher zu roten Umrandungen mit heller Schrift. */
+.noir .trip-filter__reset, .noir .trip-filter__apply, .noir .trip-intro li a:hover, .noir .trip-now__day,
+.noir .trip-card:hover .trip-card__title { color: var(--trip-accent-text); }
+.noir .trip-tag--differs, .noir .trip-filter__field.is-set summary, .noir .trip-card__badge.is-live,
+.noir .trip-point__num, .noir .trip-marker.active {
+    background: #0b0b0b; color: var(--trip-ink); border: 2px solid var(--trip-accent); }
+.noir .trip-filter__field.is-set .trip-filter__label { color: var(--trip-muted); }
+.noir .trip-card__badge.is-live::before { background: var(--trip-accent); }
+.noir .trip-start { color: #0b0b0b; font-size: 19px; font-weight: 700; } /* große Schrift: 5,3:1 ≥ 4,5 */
+
+/* ---------- Ruhiges Scrollen (gegen Flackern) ----------
+   backdrop-filter auf angepinnten Leisten wird beim Scrollen ständig neu gezeichnet (v. a. Safari),
+   Hover-Zoom auf Fotos springt, wenn die Maus beim Scrollen darüber gleitet. */
+.trip-bar, .trip-day__head, .trip-now, .trip-timeline { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.trip-bar, .trip-day__head { background: var(--trip-paper); }
+.trip-now, .trip-timeline { background: color-mix(in srgb, var(--trip-paper) 96%, transparent); }
+.trip-mapcol { transform: translateZ(0); contain: layout paint; }
+.trip.is-scrolling .trip-lead img, .trip.is-scrolling .trip-gallery__item img { transition: none; transform: none; }
+.trip.is-scrolling [data-trip-media] { pointer-events: none; }
+@media (hover: none) { .trip-lead:hover img, .trip-gallery__item:hover img { transform: none; } }
+.noir .trip-bar, .noir .trip-day__head { background: var(--trip-paper); }
+.noir .trip-now, .noir .trip-timeline { background: color-mix(in srgb, var(--trip-paper) 96%, transparent); }
