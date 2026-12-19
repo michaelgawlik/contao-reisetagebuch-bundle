@@ -18,7 +18,7 @@
         {% if point.companions %}
             <ul class="trip-crew">
                 {% for c in point.companions %}
-                    <li><a href="{{ trip_url }}?mit={{ c.alias }}" title="{{ 'MSC.trip_points_with'|trans([c.name]) }}"><i>{{ c.name|first }}</i>{{ c.name }}</a></li>
+                    <li><span><i>{{ c.name|first }}</i>{{ c.name }}</span></li>
                 {% endfor %}
             </ul>
         {% endif %}

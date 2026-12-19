@@ -145,8 +145,7 @@
 .trip-tag--differs { background: var(--trip-accent-soft); }
 .trip-point__title { font: 700 clamp(28px, 2.6vw, 38px)/1.15 var(--trip-serif); margin: 0 0 14px; letter-spacing: -.01em; }
 .trip-crew { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 22px; padding: 0; list-style: none; }
-.trip-crew a { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: 99px; background: #fff; border: 1px solid var(--trip-line); text-decoration: none; font-size: 13px; }
-.trip-crew a:hover { border-color: var(--trip-accent); }
+.trip-crew span { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: 99px; background: #fff; border: 1px solid var(--trip-line); text-decoration: none; font-size: 13px; }
 .trip-crew i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 10px var(--trip-sans); font-style: normal; color: #fff; background: var(--trip-muted); }
 .trip-lead { position: relative; margin: 0 0 24px; cursor: zoom-in; border-radius: 6px; overflow: hidden; background: var(--trip-sand); }
 .trip-lead img { width: 100%; max-height: 78vh; object-fit: cover; transition: transform 1.2s ease; }
@@ -281,7 +280,7 @@
 .noir .trip-hero::before { background: linear-gradient(180deg, rgb(0 0 0 / .35), rgb(0 0 0 / 0) 35%, rgb(11 11 11 / .95)); }
 .noir .trip-bar, .noir .trip-day__head { background: rgb(11 11 11 / .88); }
 .noir .trip-now, .noir .trip-timeline { background: rgb(11 11 11 / .9); color: var(--trip-ink); box-shadow: 0 8px 30px rgb(0 0 0 / .5); }
-.noir .trip-now__step button, .noir .trip-crew a, .noir .trip-videolinks a, .noir .trip-elevation,
+.noir .trip-now__step button, .noir .trip-crew span, .noir .trip-videolinks a, .noir .trip-elevation,
 .noir .trip-filter__field summary, .noir .trip-filter__panel, .noir .trip-filter__apply { background: var(--trip-sand); color: var(--trip-ink); border-color: var(--trip-line); }
 .noir .trip-filter__option:hover { background: #222; }
 .noir .trip-tag { background: #222; color: var(--trip-ink); }
