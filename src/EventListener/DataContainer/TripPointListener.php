@@ -75,8 +75,8 @@ class TripPointListener
         return RecordLabel::fromHtml(\sprintf(
             '<span style="color:#999;font-variant-numeric:tabular-nums">%s</span> · %s — <strong>%s</strong>%s',
             Date::parse('D, d.m.Y H:i', (int) $row['date']),
-            StringUtil::specialchars(StringUtil::decodeEntities($where)),
-            StringUtil::specialchars(StringUtil::decodeEntities($row['title'])),
+            StringUtil::specialchars($where),
+            StringUtil::specialchars($row['title']),
             $draft,
         ));
     }

@@ -59,7 +59,7 @@ class TripListener
         $info[] = $row['startDate'] ? Date::parse('M Y', (int) $row['startDate']) : 'noch keine Punkte';
         $info[] = $GLOBALS['TL_LANG']['tl_trip']['statusOptions'][$row['status']] ?? $row['status'];
 
-        return RecordLabel::fromHtml(\sprintf('%s <span class="label-info">[%s]</span>', StringUtil::specialchars(StringUtil::decodeEntities($row['title'])), StringUtil::specialchars(implode(' · ', $info))));
+        return RecordLabel::fromHtml(\sprintf('%s <span class="label-info">[%s]</span>', StringUtil::specialchars($row['title']), StringUtil::specialchars(implode(' · ', $info))));
     }
 
     #[AsCallback(table: 'tl_trip', target: 'fields.countries.input_field')]

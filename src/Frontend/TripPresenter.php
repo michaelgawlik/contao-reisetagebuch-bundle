@@ -501,9 +501,13 @@ class TripPresenter
     }
 
     /** Contao speichert Eingaben mit HTML-Entities; Twig maskiert selbst. */
+    /**
+     * Klartext wie eingegeben – nichts wird interpretiert (auch „&nbsp;“ bleibt diese Zeichenfolge).
+     * Maskiert wird erst bei der Ausgabe (Twig).
+     */
     public static function text(mixed $value): string
     {
-        return html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return (string) $value;
     }
 
     public static function flag(string $cc): string
