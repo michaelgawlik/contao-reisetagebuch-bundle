@@ -9,3 +9,4 @@ $GLOBALS['TL_LANG']['MOD']['trip_types'] = ['Reisearten', 'Frei anlegbare Reisea
 $GLOBALS['TL_LANG']['FMD']['travel_journal'] = 'Reisetagebuch';
 $GLOBALS['TL_LANG']['FMD']['trip_list'] = ['Reiseliste', 'Liste der Reisen mit Filtern nach Land, Reiseart und Mitreisenden.'];
 $GLOBALS['TL_LANG']['FMD']['trip_reader'] = ['Reise (Mitreisen)', 'Eine Reise mit Karte, Route und Tagebuch.'];
+$GLOBALS['TL_LANG']['FMD']['trip_hero'] = ['Reise-Kopf (Startseite)', 'Aktuelle Reise mit dem zuletzt erfassten Punkt – oder die letzte Reise.'];

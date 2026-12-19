@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 $GLOBALS['TL_DCA']['tl_module']['palettes']['trip_list'] = '{title_legend},name,headline,type;{config_legend},jumpTo,imgSize;{trip_style_legend},tripBaseCss,tripThemeSwitch;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID';
+$GLOBALS['TL_DCA']['tl_module']['palettes']['trip_hero'] = '{title_legend},name,headline,type;{config_legend},jumpTo,imgSize;{trip_style_legend},tripBaseCss;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID';
 $GLOBALS['TL_DCA']['tl_module']['palettes']['trip_reader'] = '{title_legend},name,headline,type;{config_legend},jumpTo,imgSize;{trip_style_legend},tripMapStyle,tripMapStyleDark,tripRelief,tripBaseCss,tripThemeSwitch;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID';
 
 $GLOBALS['TL_DCA']['tl_module']['fields']['tripMapStyle'] = [

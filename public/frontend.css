@@ -3,7 +3,7 @@
  * Anpassen ohne Kopieren: die Variablen unten im eigenen Theme überschreiben, z. B.
  *   .trip { --trip-accent: #2f6fc4; --trip-serif: Georgia, serif; }
  */
-.trip, .trip-list {
+.trip, .trip-list, .trip-home {
     /* Farben: warmes Papier, dunkle Tinte, Terrakotta als Akzent (Kontrast AA) */
     --trip-paper: #fbf8f3;
     --trip-sand: #f1eadf;
@@ -37,7 +37,7 @@
    data-trip-theme="light|dark" am <html>. :where() hält die Spezifität niedrig, damit eigene
    Themes die Variablen wie gewohnt mit .trip { … } überschreiben können. */
 @media (prefers-color-scheme: dark) {
-    :where(:root:not([data-trip-theme="light"])) :is(.trip, .trip-list) {
+    :where(:root:not([data-trip-theme="light"])) :is(.trip, .trip-list, .trip-home) {
         --trip-paper: #17130f; --trip-sand: #241e19; --trip-line: #3b322a; --trip-ink: #f3ece3;
         --trip-muted: #c2b5a6;      /* 9:1 auf Papier (AAA) */
         --trip-accent: #f2a07f;     /* 9:1 auf Papier, dunkle Schrift darauf 9:1 (AAA) */
@@ -46,7 +46,7 @@
         --trip-dark: 1; color-scheme: dark;
     }
 }
-:where(:root[data-trip-theme="dark"]) :is(.trip, .trip-list) {
+:where(:root[data-trip-theme="dark"]) :is(.trip, .trip-list, .trip-home) {
     --trip-paper: #17130f; --trip-sand: #241e19; --trip-line: #3b322a; --trip-ink: #f3ece3;
     --trip-muted: #c2b5a6;
     --trip-accent: #f2a07f;
@@ -56,7 +56,7 @@
 }
 
 /* Umschalter Hell / Dunkel / System */
-.trip, .trip-list { position: relative; }
+.trip, .trip-list, .trip-home { position: relative; }
 .trip-theme { position: absolute; top: 14px; right: 14px; z-index: 30; display: inline-flex; gap: 2px; padding: 3px; border-radius: 99px;
     background: var(--trip-surface); color: var(--trip-ink); border: 1px solid var(--trip-line); box-shadow: 0 4px 16px var(--trip-shadow); }
 .trip-theme[hidden] { display: none; }
@@ -118,6 +118,17 @@
     border: 0; background: var(--trip-accent); color: var(--trip-on-accent); font-weight: 600; font-size: 16px; box-shadow: 0 10px 30px rgb(0 0 0 / .3); }
 .trip-start:hover { filter: brightness(1.08); }
 .trip-route { width: 100%; height: auto; overflow: visible; }
+.trip-hero--home { min-height: 78svh; }
+.trip-hero--home .trip-hero__title a { color: inherit; text-decoration: none; }
+.trip-hero--home .trip-hero__title { font-size: clamp(44px, 8vw, 112px); overflow-wrap: break-word; }
+.trip-hero__last { display: grid; gap: 2px; }
+.trip-hero__last small { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
+.trip-hero__last b { font: 700 clamp(22px, 2.2vw, 30px)/1.15 var(--trip-serif); }
+.trip-live { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 99px; background: var(--trip-accent); color: var(--trip-on-accent); font-weight: 700; }
+.trip-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: trip-pulse 1.6s ease-in-out infinite; }
+@keyframes trip-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .trip-live::before { animation: none; } }
+.trip-route circle.last { fill: var(--trip-accent); stroke: #fff; stroke-width: 2.5; }
 .trip-route .r { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .trip-route .r-ghost { fill: none; stroke: rgb(255 255 255 / .25); stroke-width: 1.2; stroke-dasharray: 3 5; }
 .trip-route circle { fill: #fff; opacity: 0; transition: opacity .3s; cursor: pointer; }
@@ -346,7 +357,7 @@
     --trip-serif: Didot, "Bodoni 72", "Bodoni MT", "Playfair Display", "Iowan Old Style", Georgia, serif;
 }
 @media (prefers-color-scheme: dark) {
-    :where(:root:not([data-trip-theme="light"])) .noir:is(.trip, .trip-list) {
+    :where(:root:not([data-trip-theme="light"])) .noir:is(.trip, .trip-list, .trip-home) {
         --trip-paper: #0b0b0b; --trip-sand: #161616; --trip-line: #2b2b2b; --trip-ink: #f5f1ec;
         --trip-muted: #b3aca5;      /* 8,8:1 auf Schwarz (AAA) */
         --trip-accent-text: #ff6b73; /* 7,1:1 auf Schwarz (AAA) */
@@ -354,7 +365,7 @@
         --trip-pin: #555; --trip-tick: #333; --trip-route: #777;
     }
 }
-:where(:root[data-trip-theme="dark"]) .noir:is(.trip, .trip-list) {
+:where(:root[data-trip-theme="dark"]) .noir:is(.trip, .trip-list, .trip-home) {
     --trip-paper: #0b0b0b; --trip-sand: #161616; --trip-line: #2b2b2b; --trip-ink: #f5f1ec;
     --trip-muted: #b3aca5;
     --trip-accent-text: #ff6b73;

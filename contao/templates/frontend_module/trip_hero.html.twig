@@ -1,0 +1,59 @@
+{% extends '@Contao/frontend_module/_base.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{#
+  Kopf der Startseite: Ist eine Reise „unterwegs“, zeigt er sie mit dem zuletzt erfassten Punkt
+  (Bild, Ort, Datum, Route mit markiertem Punkt), sonst die letzte Reise.
+  Kein JavaScript, keine fremden Server. Überschreibbar im Template Studio, Blöcke: trip_hero_kicker, trip_hero_route.
+#}
+
+{% block attributes %}{{ attributes.addClass('trip-home') }}{% endblock %}
+
+{% block content %}
+    {% if base_css %}{% add 'reisetagebuch_css' to head %}<link rel="stylesheet" href="{{ asset('frontend.css', 'reisetagebuch') }}?v={{ asset_version }}">{% endadd %}{% endif %}
+
+    <header class="trip-hero trip-hero--home{{ trip.travelling ? ' is-travelling' }}"{% if trip.hero %} style="--trip-hero: url('{{ trip.hero.full|e('css') }}')"{% endif %}>
+        <div class="trip-hero__inner">
+            <div>
+                {% block trip_hero_kicker %}
+                    <div class="trip-hero__crumbs">
+                        {% if trip.travelling %}
+                            <span class="trip-live">{{ 'MSC.trip_travelling_now'|trans }}</span>
+                        {% else %}
+                            {{ 'MSC.trip_latest'|trans }} · {{ trip.monthYear }}
+                        {% endif %}
+                    </div>
+                {% endblock %}
+                <h2 class="trip-hero__title">{% if trip_url %}<a href="{{ trip_url }}">{{ trip.title }}</a>{% else %}{{ trip.title }}{% endif %}</h2>
+                {% if trip.travelling and trip.lastPoint %}
+                    <p class="trip-hero__teaser trip-hero__last">
+                        <small>{{ 'MSC.trip_last_point'|trans }} · {{ 'MSC.trip_day'|trans }} {{ trip.lastPoint.day }} · {{ trip.lastPoint.dateLabel }}</small>
+                        <b>{{ trip.lastPoint.title }}</b>
+                        {% if trip.lastPoint.place or trip.lastPoint.country %}<span>{{ trip.lastPoint.place }}{% if trip.lastPoint.country %} {{ trip.lastPoint.flag }} {{ trip.lastPoint.countryName }}{% endif %}</span>{% endif %}
+                    </p>
+                {% elseif trip.teaser %}
+                    <p class="trip-hero__teaser">{{ trip.teaser }}</p>
+                {% endif %}
+                <ul class="trip-facts">
+                    <li><b>{{ trip.totalDays }}</b><span>{{ 'MSC.trip_days'|trans }}</span></li>
+                    <li><b>{{ trip.points|length }}</b><span>{{ 'MSC.trip_points'|trans }}</span></li>
+                    {% if trip.km > 0 %}<li><b>≈ {{ (trip.km / 50)|round * 50 }} km</b><span>{{ 'MSC.trip_distance'|trans }}</span></li>{% endif %}
+                </ul>
+                {% if point_url %}<a class="trip-start" href="{{ point_url }}">{{ (trip.travelling ? 'MSC.trip_follow' : 'MSC.trip_to_trip')|trans }} <span aria-hidden="true">→</span></a>{% endif %}
+            </div>
+            {% block trip_hero_route %}
+                {% if trip.routeSvg %}
+                    <div class="trip-hero__route">
+                        <svg class="trip-route" viewBox="0 0 400 400" role="img" aria-label="{{ 'MSC.trip_route'|trans }}">
+                            <path class="r-ghost" d="{{ trip.routeSvg.d }}"/>
+                            <path class="r" d="{{ trip.routeSvg.d }}"/>
+                            {% for dot in trip.routeSvg.dots %}
+                                {% set mark = loop.last and trip.travelling %}<circle class="on{{ mark ? ' last' }}" cx="{{ dot.x }}" cy="{{ dot.y }}" r="{{ mark ? 7 : 4.5 }}"><title>{{ dot.title }}</title></circle>
+                            {% endfor %}
+                        </svg>
+                    </div>
+                {% endif %}
+            {% endblock %}
+        </div>
+    </header>
+{% endblock %}

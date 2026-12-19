@@ -86,6 +86,82 @@ class TripPresenter
      *
      * @return array{land: array<string, string>, art: array<string, string>, mit: array<string, string>}
      */
+    /**
+     * Reise für den Kopf der Startseite: die Reise, auf der gerade jemand unterwegs ist
+     * (Status „travelling“, mit dem zuletzt erfassten Punkt), sonst die zuletzt begonnene Reise.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function heroTrip(mixed $imageSize, string $locale): array|null
+    {
+        $row = $this->connection->fetchAssociative("SELECT * FROM tl_trip WHERE published = 1 AND status = 'travelling' ORDER BY startDate DESC, id DESC LIMIT 1")
+            ?: $this->connection->fetchAssociative("SELECT * FROM tl_trip WHERE published = 1 AND status <> 'planned' AND startDate > 0 ORDER BY startDate DESC, id DESC LIMIT 1");
+
+        if (false === $row) {
+            return null;
+        }
+
+        $trip = $this->trip($row, $imageSize, $locale);
+        $trip['travelling'] = 'travelling' === $row['status'];
+        $trip['lastPoint'] = $trip['points'] ? end($trip['points']) : null;
+
+        if ($trip['lastPoint']) {
+            $trip['lastPoint']['dateLabel'] = $this->format($trip['lastPoint']['date'], 'EEEE, d. MMMM y', $locale);
+        }
+
+        // Unterwegs: Bild des letzten Punkts (Foto oder Videostandbild), sonst Titelbild der Reise
+        if ($trip['travelling'] && ($trip['lastPoint']['lead']['picture'] ?? null)) {
+            $trip['hero'] = $trip['lastPoint']['lead']['picture'];
+        }
+
+        $trip['routeSvg'] = $this->routeSvg($trip['points']);
+
+        return $trip;
+    }
+
+    /**
+     * Route als SVG-Pfad (gleiche Projektion und Bögen wie im Kopf der Reiseseite), ohne Kartendienst.
+     *
+     * @return array{d: string, dots: list<array{x: float, y: float, title: string}>}|null
+     */
+    private function routeSvg(array $points): array|null
+    {
+        if (\count($points) < 1) {
+            return null;
+        }
+
+        $pad = 30;
+        $size = 400;
+        $lngs = array_column($points, 'lng');
+        $lats = array_column($points, 'lat');
+        [$minX, $maxX, $minY, $maxY] = [min($lngs), max($lngs), min($lats), max($lats)];
+        $sc = ($size - 2 * $pad) / max($maxX - $minX, $maxY - $minY, 1e-6);
+        $ox = ($size - ($maxX - $minX) * $sc) / 2;
+        $oy = ($size - ($maxY - $minY) * $sc) / 2;
+        $xy = static fn (array $p): array => [round($ox + ($p['lng'] - $minX) * $sc, 1), round($size - ($oy + ($p['lat'] - $minY) * $sc), 1)];
+
+        $d = '';
+        $dots = [];
+
+        foreach ($points as $i => $p) {
+            [$x, $y] = $xy($p);
+            $dots[] = ['x' => $x, 'y' => $y, 'title' => $p['place'] ?: $p['title']];
+
+            if (0 === $i) {
+                $d .= "M$x,$y";
+                continue;
+            }
+
+            // Quadratischer Bogen wie arc(a, b, …, -0.18) im Skript
+            [$ax, $ay] = $xy($points[$i - 1]);
+            $cx = round(($ax + $x) / 2 + ($y - $ay) * 0.18, 1);
+            $cy = round(($ay + $y) / 2 - ($x - $ax) * 0.18, 1);
+            $d .= " Q$cx,$cy $x,$y";
+        }
+
+        return ['d' => $d, 'dots' => $dots];
+    }
+
     public function filterOptions(string $locale): array
     {
         $rows = $this->connection->fetchAllAssociative('SELECT countries, filterTypes, filterCompanions FROM tl_trip WHERE published = 1');

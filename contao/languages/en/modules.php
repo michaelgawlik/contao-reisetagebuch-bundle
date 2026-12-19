@@ -9,3 +9,4 @@ $GLOBALS['TL_LANG']['MOD']['trip_types'] = ['Trip types', 'Freely definable trip
 $GLOBALS['TL_LANG']['FMD']['travel_journal'] = 'Travel journal';
 $GLOBALS['TL_LANG']['FMD']['trip_list'] = ['Trip list', 'List of trips with filters by country, trip type and companions.'];
 $GLOBALS['TL_LANG']['FMD']['trip_reader'] = ['Trip (travel along)', 'A trip with map, route and journal.'];
+$GLOBALS['TL_LANG']['FMD']['trip_hero'] = ['Trip header (home page)', 'The current trip with its latest stop – or the most recent trip.'];
