@@ -118,7 +118,6 @@
     border: 0; background: var(--trip-accent); color: var(--trip-on-accent); font-weight: 600; font-size: 16px; box-shadow: 0 10px 30px rgb(0 0 0 / .3); }
 .trip-start:hover { filter: brightness(1.08); }
 .trip-route { width: 100%; height: auto; overflow: visible; }
-.trip-hero--home { min-height: 78svh; }
 .trip-hero--home .trip-hero__title a { color: inherit; text-decoration: none; }
 .trip-hero--home .trip-start { text-decoration: none; }
 .trip-hero--home .trip-hero__title { font-size: clamp(44px, 8vw, 112px); overflow-wrap: break-word; }
