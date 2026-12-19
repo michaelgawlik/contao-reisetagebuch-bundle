@@ -354,7 +354,7 @@
 .noir .trip-point__title, .noir .trip-card__title, .noir .trip-intro h2 { font-weight: 400; letter-spacing: -.01em; }
 .noir .trip-hero::before { background: linear-gradient(180deg, rgb(0 0 0 / .35), rgb(0 0 0 / 0) 35%, rgb(11 11 11 / .95)); }
 .noir .trip-now, .noir .trip-timeline { color: var(--trip-ink); }
-.noir .trip-now__step button, .noir .trip-crew a, .noir .trip-videolinks a, .noir .trip-elevation,
+.noir .trip-now__step button, .noir .trip-crew span, .noir .trip-videolinks a, .noir .trip-elevation,
 .noir .trip-filter__field summary, .noir .trip-filter__panel, .noir .trip-filter__apply { background: var(--trip-sand); color: var(--trip-ink); border-color: var(--trip-line); }
 .noir .trip-filter__option:hover { background: var(--trip-line); }
 .noir .trip-tag { background: var(--trip-line); color: var(--trip-ink); }
