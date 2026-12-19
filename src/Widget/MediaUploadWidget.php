@@ -38,11 +38,13 @@ class MediaUploadWidget extends Upload
         return \sprintf(
             // Das versteckte Feld sorgt dafür, dass Contao das Widget beim Speichern prüft:
             // Dateien selbst kommen nicht über POST, sondern über $_FILES.
-            '<input type="hidden" name="%s" value=""><div><input type="file" name="%s[]" id="ctrl_%s" class="tl_upload_field" accept="image/*,video/*" multiple data-action="focus->contao--scroll-offset#store"></div><p class="tl_help tl_tip">%s</p>',
+            '<input type="hidden" name="%s" value=""><div><input type="file" name="%s[]" id="ctrl_%s" class="tl_upload_field" accept="image/*,video/*" multiple data-video-posters data-creating="%s" data-action="focus->contao--scroll-offset#store"><span class="media-upload-status"></span></div><p class="tl_help tl_tip">%s</p><script src="/bundles/reisetagebuch/media-upload.js?v=%s" defer></script>',
             $this->strName,
             $this->strName,
             $this->strId,
+            StringUtil::specialchars($GLOBALS['TL_LANG']['tl_trip_point']['mediaUploadPosters'] ?? 'Vorschaubilder werden erzeugt …'),
             StringUtil::specialchars(\sprintf($GLOBALS['TL_LANG']['tl_trip_point']['mediaUploadLimit'] ?? 'Max. %s pro Datei.', $maxSize)),
+            (string) @filemtime(__DIR__.'/../../public/media-upload.js'),
         );
     }
 }

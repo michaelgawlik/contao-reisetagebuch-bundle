@@ -132,6 +132,7 @@
                             <input type="search" class="tl_text" placeholder="${esc(this.t('search'))}" aria-label="${esc(this.t('search'))}" autocomplete="off">
                             <div class="tlp-results" role="listbox"></div>
                         </div>
+                        <button type="button" class="tl_submit tlp-marker" aria-pressed="false">📌 ${esc(this.t('addMarker'))}</button>
                         <button type="button" class="tl_submit tlp-geo" hidden>◎ ${esc(this.t('myLocation'))}</button>
                         <p class="tl_help tl_tip">${esc(this.t('formats'))}</p>
                         <div class="tlp-found" aria-live="polite"></div>
@@ -141,6 +142,12 @@
             this.$ = (sel) => this.querySelector(sel);
             this.bindSearch();
             this.$('.tlp-geo').addEventListener('click', () => this.useMyLocation());
+            // Eigene Marker: nächster Klick in die Karte legt eine Zeile in der Marker-Liste an
+            this.$('.tlp-marker').addEventListener('click', (e) => {
+                this.markerMode = !this.markerMode;
+                e.currentTarget.setAttribute('aria-pressed', String(this.markerMode));
+                e.currentTarget.classList.toggle('is-active', this.markerMode);
+            });
             this.offerMyLocation();
 
             // Hand-Eingaben in den Contao-Feldern berücksichtigen
@@ -160,6 +167,7 @@
                 search: 'Ort, Adresse oder Koordinaten – Enter',
                 searching: 'Suche …',
                 myLocation: 'Mein Standort',
+                addMarker: 'Eigenen Marker setzen',
                 formats: 'Auch möglich: 12.03, 39.04 · 12°01′54″N 39°02′28″E · Google-Maps-Link',
                 coords: 'Koordinaten übernehmen',
                 nothing: 'Nichts gefunden',
@@ -177,6 +185,7 @@
                 search: 'Place, address or coordinates – Enter',
                 searching: 'Searching …',
                 myLocation: 'My location',
+                addMarker: 'Add own marker',
                 formats: 'Also possible: 12.03, 39.04 · 12°01′54″N 39°02′28″E · Google Maps link',
                 coords: 'Use coordinates',
                 nothing: 'Nothing found',
@@ -241,11 +250,67 @@
                 this.map.addLayer({ id: 'preview', type: 'line', source: 'preview', paint: { 'line-color': '#c4502f', 'line-width': 3, 'line-dasharray': [1.5, 1.5] } });
 
                 this.mapReady = true;
+                this.drawOwnMarkers();
                 if (this.current()) this.placePin(this.current(), false);
                 else if (!this.points.length) this.showTripCountry();
             });
 
-            this.map.on('click', (e) => this.setLocation(e.lngLat.lat, e.lngLat.lng));
+            this.map.on('click', (e) => {
+                if (this.markerMode) {
+                    this.addOwnMarker(e.lngLat.lat, e.lngLat.lng);
+                    this.$('.tlp-marker').click();
+                    return;
+                }
+                this.setLocation(e.lngLat.lat, e.lngLat.lng);
+            });
+        }
+
+        /** Zeilen der Marker-Liste (Contao rowWizard „markers“). */
+        markerRows() {
+            const wizard = document.querySelector('[data-contao--row-wizard-name-value="markers"]');
+            return wizard ? [...wizard.querySelectorAll('[data-contao--row-wizard-target="row"]')].filter((r) => !r.hidden) : [];
+        }
+
+        drawOwnMarkers() {
+            if (!this.mapReady) return;
+            (this.ownMarkers || []).forEach((m) => m.remove());
+            this.ownMarkers = this.markerRows().map((row) => {
+                const lat = parseFloat(row.querySelector('input[name$="[lat]"]')?.value);
+                const lng = parseFloat(row.querySelector('input[name$="[lng]"]')?.value);
+                if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+                const el = document.createElement('div');
+                el.className = 'tlp-own';
+                el.textContent = '📌';
+                el.title = row.querySelector('input[name$="[label]"]')?.value || '';
+                return new window.maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([lng, lat]).addTo(this.map);
+            }).filter(Boolean);
+        }
+
+        /** Füllt eine freie Zeile der Marker-Liste oder legt über Contaos eigene Schaltflächen eine neue an. */
+        addOwnMarker(lat, lng) {
+            const wizard = document.querySelector('[data-contao--row-wizard-name-value="markers"]');
+            if (!wizard) return;
+            wizard.closest('fieldset')?.classList.remove('collapsed');
+
+            const fill = (row) => {
+                row.querySelector('input[name$="[lat]"]').value = lat.toFixed(6);
+                row.querySelector('input[name$="[lng]"]').value = lng.toFixed(6);
+                const label = row.querySelector('input[name$="[label]"]');
+                label.value = '';
+                label.focus();
+                this.drawOwnMarkers();
+            };
+
+            const rows = this.markerRows();
+            const free = rows.find((r) => !r.querySelector('input[name$="[lat]"]').value);
+            if (free) { fill(free); return; }
+
+            if (rows.length) {
+                rows[rows.length - 1].querySelector('[data-contao--row-wizard-target="copy"]')?.click();
+            } else {
+                wizard.querySelector('[data-action*="row-wizard#add"]')?.click();
+            }
+            setTimeout(() => { const all = this.markerRows(); if (all.length) fill(all[all.length - 1]); }, 50);
         }
 
         placePin(pos, fly) {

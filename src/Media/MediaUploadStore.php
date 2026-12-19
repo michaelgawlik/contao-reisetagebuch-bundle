@@ -60,9 +60,17 @@ class MediaUploadStore
 
         $files = Files::getInstance();
         $uuids = [];
+        $videos = [];
+        $posters = [];
 
         foreach ($uploadedPaths as $source) {
             if (!is_file(Path::join($this->projectDir, $source))) {
+                continue;
+            }
+
+            // Im Browser erzeugte Vorschaubilder („<video>-vorschau.jpg“) zuerst beiseitelegen
+            if (preg_match('/^(.+)-vorschau\.jpe?g$/i', basename($source), $m)) {
+                $posters[$m[1]] = $source;
                 continue;
             }
 
@@ -76,6 +84,24 @@ class MediaUploadStore
 
             if ($model?->uuid) {
                 $uuids[] = $model->uuid;
+                $videos[pathinfo(basename($source), PATHINFO_FILENAME)] = $model;
+            }
+        }
+
+        // Vorschaubild neben das Video legen und an der Videodatei eintragen (tl_files.tripPoster)
+        foreach ($posters as $base => $source) {
+            $video = $videos[$base] ?? null;
+
+            if (null === $video) {
+                $files->delete($source);
+                continue;
+            }
+
+            $target = $this->uniquePath($targetFolder, pathinfo($video->path, PATHINFO_FILENAME).'-vorschau.jpg');
+
+            if ($files->rename($source, $target) && ($poster = Dbafs::addResource($target))) {
+                $video->tripPoster = $poster->uuid;
+                $video->save();
             }
         }
 

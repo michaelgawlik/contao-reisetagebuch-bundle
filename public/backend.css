@@ -1,0 +1,23 @@
+/* Reisetagebuch – Backend-Ergänzungen (über BE_MOD „stylesheet“ geladen) */
+
+/* Handy: Felder immer über die ganze Breite, nichts ragt über den Rand */
+@media (max-width: 767px) {
+    .tl_formbody_edit .widget { min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .tl_formbody_edit .widget .tl_help { white-space: normal; }
+
+    /* Auswahl mit Stift-Symbol (z. B. Mitreisende) */
+    .wizard > .tl_select_wrapper { max-width: calc(100% - 24px); }
+    .tl_select_wrapper .choices, .tl_select_wrapper .choices__inner { min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .choices__list--multiple { display: flex; flex-wrap: wrap; gap: 2px; }
+    .choices__list--multiple .choices__item { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Listen (Eigene Marker, Video-Links): Felder untereinander, volle Breite */
+    #ctrl_markers, #ctrl_videoLinks { display: block; width: 100%; }
+    #ctrl_markers thead, #ctrl_videoLinks thead { display: none; }
+    #ctrl_markers tbody, #ctrl_videoLinks tbody { display: block; width: 100%; }
+    #ctrl_markers tr, #ctrl_videoLinks tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; width: 100%; padding: 8px 0; border-bottom: 1px solid var(--border, #cfd4da); box-sizing: border-box; }
+    #ctrl_markers td, #ctrl_videoLinks td { display: block; grid-column: 2; padding: 0; width: auto; }
+    #ctrl_markers td:first-child, #ctrl_videoLinks td:first-child { grid-column: 1; grid-row: 1 / span 4; align-self: center; }
+    #ctrl_markers td.tl_right, #ctrl_videoLinks td.tl_right { text-align: right; }
+    #ctrl_markers input, #ctrl_videoLinks input { width: 100%; box-sizing: border-box; }
+}

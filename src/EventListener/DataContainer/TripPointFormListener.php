@@ -40,6 +40,17 @@ class TripPointFormListener
     #[AsCallback(table: 'tl_trip_point', target: 'config.onload')]
     public function addVideoExtensions(): void
     {
+        // Platzhalter = Feldname: Auf dem Handy stehen die Listenfelder untereinander, ohne Kopfzeile
+        foreach (['markers', 'videoLinks'] as $list) {
+            foreach ($GLOBALS['TL_DCA']['tl_trip_point']['fields'][$list]['fields'] ?? [] as $name => $field) {
+                $label = $field['label'][0] ?? null;
+
+                if (\is_string($label) && '' !== $label) {
+                    $GLOBALS['TL_DCA']['tl_trip_point']['fields'][$list]['fields'][$name]['eval']['placeholder'] = $label;
+                }
+            }
+        }
+
         $GLOBALS['TL_DCA']['tl_trip_point']['fields']['media']['eval']['extensions'] = implode(',', array_unique([...$this->imageExtensions, ...self::VIDEO_EXTENSIONS]));
     }
 
@@ -117,7 +128,7 @@ class TripPointFormListener
         [$label, $help] = $GLOBALS['TL_LANG']['tl_trip_point']['videoPosters'] ?? ['Vorschaubilder', ''];
 
         return \sprintf(
-            '<div class="widget clr"><h3>%s</h3><script src="%s" defer></script><style>.tvp{list-style:none;margin:4px 0;padding:0;display:grid;gap:6px}.tvp li{display:flex;align-items:center;gap:10px}.tvp-thumb{width:96px;height:54px;display:grid;place-items:center;border-radius:4px;background:rgb(128 128 128/.2);overflow:hidden}.tvp-thumb img{width:100%%;height:100%%;object-fit:cover}.tvp-state{opacity:.7;font-size:.9em}.tvp li.is-done .tvp-state{color:#3a8a4f;opacity:1}.tvp li.is-failed .tvp-state{color:#c33;opacity:1}</style><trip-video-posters data-videos="%s" data-point="%d" data-endpoint="%s" data-lang="%s"></trip-video-posters><p class="tl_help tl_tip">%s</p></div>',
+            '<div class="widget clr"><h3>%s</h3><script src="%s" defer></script><style>.tvp{list-style:none;margin:4px 0;padding:0;display:grid;gap:8px}.tvp-row{display:flex;align-items:center;gap:10px}.tvp-choice{margin:6px 0 0 106px}.tvp-frames{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.tvp-frame{padding:0;border:2px solid transparent;border-radius:4px;background:none;cursor:pointer;width:160px;aspect-ratio:16/9;overflow:hidden}.tvp-frame:hover{border-color:#f47c00}.tvp-frame img{width:100%%;height:100%%;object-fit:cover}.tvp-own{display:inline-block;cursor:pointer}.tvp-thumb{width:96px;height:54px;display:grid;place-items:center;border-radius:4px;background:rgb(128 128 128/.2);overflow:hidden}.tvp-thumb img{width:100%%;height:100%%;object-fit:cover}.tvp-state{opacity:.7;font-size:.9em}.tvp li.is-done .tvp-state{color:#3a8a4f;opacity:1}.tvp li.is-failed .tvp-state{color:#c33;opacity:1}</style><trip-video-posters data-videos="%s" data-point="%d" data-endpoint="%s" data-lang="%s"></trip-video-posters><p class="tl_help tl_tip">%s</p></div>',
             StringUtil::specialchars($label),
             htmlspecialchars($this->asset('video-poster.js')),
             htmlspecialchars(json_encode($videos, JSON_THROW_ON_ERROR)),

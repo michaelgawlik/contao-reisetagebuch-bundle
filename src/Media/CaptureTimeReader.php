@@ -50,6 +50,43 @@ class CaptureTimeReader
     }
 
     /**
+     * GPS-Position eines Fotos aus EXIF, sonst null.
+     *
+     * @return array{0: float, 1: float}|null [lat, lng]
+     */
+    public function readGps(string $path): array|null
+    {
+        if (!\function_exists('exif_read_data') || !is_file($path) || !preg_match('/\.(jpe?g|tiff?|heic|heif)$/i', $path)) {
+            return null;
+        }
+
+        $exif = @exif_read_data($path, 'GPS');
+
+        if (!\is_array($exif) || !isset($exif['GPSLatitude'], $exif['GPSLongitude'])) {
+            return null;
+        }
+
+        $deg = static function (array $parts): float {
+            $f = static function (string|int|float $v): float {
+                if (\is_string($v) && str_contains($v, '/')) {
+                    [$a, $b] = explode('/', $v, 2);
+
+                    return (float) $b ? (float) $a / (float) $b : 0.0;
+                }
+
+                return (float) $v;
+            };
+
+            return $f($parts[0] ?? 0) + $f($parts[1] ?? 0) / 60 + $f($parts[2] ?? 0) / 3600;
+        };
+
+        $lat = $deg((array) $exif['GPSLatitude']) * ('S' === ($exif['GPSLatitudeRef'] ?? 'N') ? -1 : 1);
+        $lng = $deg((array) $exif['GPSLongitude']) * ('W' === ($exif['GPSLongitudeRef'] ?? 'E') ? -1 : 1);
+
+        return (0.0 === $lat && 0.0 === $lng) ? null : [round($lat, 7), round($lng, 7)];
+    }
+
+    /**
      * Erstellzeit aus dem „mvhd“-Atom innerhalb von „moov“ (ISO-BMFF/QuickTime).
      */
     public static function readQuickTime(string $path): int|null

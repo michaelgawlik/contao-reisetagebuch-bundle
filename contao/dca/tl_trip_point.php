@@ -52,6 +52,10 @@ $GLOBALS['TL_DCA']['tl_trip_point'] = [
             'children',
             'copy',
             'cut',
+            'split' => [
+                'href' => 'key=split',
+                'icon' => 'cut.svg',
+            ],
             'delete',
             'toggle' => [
                 'href' => 'act=toggle&field=published',
@@ -64,7 +68,7 @@ $GLOBALS['TL_DCA']['tl_trip_point'] = [
     ],
 
     'palettes' => [
-        'default' => '{location_legend},locationPicker,lat,lng,place,address,country,countryManual;{title_legend},date,title,alias,author;{media_legend},mediaUpload,media,videoPosters,mediaSortBy,videoLinks;{companion_legend},companions;{extra_legend:hide},types,gpx;{publish_legend},published',
+        'default' => '{location_legend},locationPicker,lat,lng,place,address,country,countryManual;{title_legend},date,title,alias,author;{media_legend},mediaUpload,media,videoPosters,mediaSortBy,videoLinks;{companion_legend},companions;{extra_legend:hide},markers,types,gpx;{publish_legend},published',
     ],
 
     'fields' => [
@@ -212,8 +216,28 @@ $GLOBALS['TL_DCA']['tl_trip_point'] = [
             'eval' => ['fieldType' => 'radio', 'filesOnly' => true, 'extensions' => 'gpx', 'tl_class' => 'clr'],
             'sql' => ['type' => 'binary', 'length' => 16, 'fixed' => true, 'notnull' => false],
         ],
-        // Eigene Marker (lat, lng, Beschriftung) – Widget folgt mit dem Orts-Widget.
+        // Eigene Marker auf der Karte (z. B. Zeltplatz, Panne): Position + Beschriftung.
+        // Position per Klick in die Karte („Eigenen Marker setzen“) oder als Koordinaten.
         'markers' => [
+            'inputType' => 'rowWizard',
+            'fields' => [
+                'lat' => [
+                    'label' => &$GLOBALS['TL_LANG']['tl_trip_point']['markerLat'],
+                    'inputType' => 'text',
+                    'eval' => ['rgxp' => 'digit', 'maxlength' => 16],
+                ],
+                'lng' => [
+                    'label' => &$GLOBALS['TL_LANG']['tl_trip_point']['markerLng'],
+                    'inputType' => 'text',
+                    'eval' => ['rgxp' => 'digit', 'maxlength' => 16],
+                ],
+                'label' => [
+                    'label' => &$GLOBALS['TL_LANG']['tl_trip_point']['markerLabel'],
+                    'inputType' => 'text',
+                    'eval' => ['maxlength' => 255],
+                ],
+            ],
+            'eval' => ['tl_class' => 'clr'],
             'sql' => ['type' => 'blob', 'length' => AbstractMySQLPlatform::LENGTH_LIMIT_BLOB, 'notnull' => false],
         ],
         'published' => [
