@@ -8,8 +8,8 @@
     const isMobile = () => matchMedia('(max-width: 900px)').matches;
     const de = (document.documentElement.lang || 'de').startsWith('de');
     const L = de
-        ? { day: 'Tag', start: 'Start', overview: 'Übersicht', scroll: 'Punkte, scrolle, um mitzureisen', point: 'Punkt', oclock: 'Uhr', mapError: 'Karte konnte nicht geladen werden.' }
-        : { day: 'Day', start: 'Start', overview: 'Overview', scroll: 'stops, scroll to travel along', point: 'Stop', oclock: '', mapError: 'The map could not be loaded.' };
+        ? { day: 'Tag', start: 'Start', overview: 'Übersicht', scroll: 'Punkte, scrolle, um mitzureisen', point: 'Punkt', mapError: 'Karte konnte nicht geladen werden.' }
+        : { day: 'Day', start: 'Start', overview: 'Overview', scroll: 'stops, scroll to travel along', point: 'Stop', mapError: 'The map could not be loaded.' };
 
     /* Bogen zwischen zwei Punkten (Karte und SVG gleich) */
     const arc = (a, b, steps = 48, bend = 0.18) => {
@@ -30,7 +30,6 @@
         const $ = (s) => root.querySelector(s);
         const dateOf = (p) => new Date(p.iso);
         const fmtShort = new Intl.DateTimeFormat(de ? 'de-DE' : 'en', { weekday: 'short', day: 'numeric', month: 'short' });
-        const fmtTime = new Intl.DateTimeFormat(de ? 'de-DE' : 'en', { hour: '2-digit', minute: '2-digit' });
         const arts = [...root.querySelectorAll('[data-trip-point]')];
         const goTo = (i) => {
             const art = arts.find((a) => +a.dataset.tripPoint >= i) || arts[arts.length - 1];
@@ -332,7 +331,7 @@
             }
             const p = P[active];
             if (day) day.textContent = `${L.day} ${p.day}`;
-            if (meta) meta.innerHTML = `<b>${p.place || p.title} ${p.flag || ''}</b>${fmtShort.format(dateOf(p))}, ${fmtTime.format(dateOf(p))} ${L.oclock} · ${L.point} ${active + 1}/${N}`;
+            if (meta) meta.innerHTML = `<b>${p.place || p.title} ${p.flag || ''}</b>${fmtShort.format(dateOf(p))} · ${L.point} ${active + 1}/${N}`;
             if (!force) history.replaceState(null, '', `${location.pathname}${location.search}#${p.id}`);
         }
         prevBtn?.addEventListener('click', () => goTo(active - 1));

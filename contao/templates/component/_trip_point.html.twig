@@ -5,7 +5,6 @@
     {% block trip_point_meta %}
         <div class="trip-point__meta">
             <span class="trip-point__num">{{ point.num }}</span>
-            <span class="trip-point__time">{{ point.time }} {{ 'MSC.trip_oclock'|trans }}</span>
             {% if point.place %}<span>{{ point.place }}</span>{% endif %}
             {% if point.country %}<span>{{ point.flag }} {{ point.countryName }}</span>{% endif %}
             {% for t in point.types %}<a class="trip-tag{{ point.typesDiffer ? ' trip-tag--differs' }}" href="{{ overview_url ? overview_url ~ '?art=' ~ t.alias : '#' }}">{{ t.title }}</a>{% endfor %}
