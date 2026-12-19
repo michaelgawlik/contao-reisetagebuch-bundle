@@ -135,6 +135,13 @@
 .trip-mapcol { position: sticky; top: calc(var(--trip-bar-h) + 44px); height: calc(100vh - var(--trip-bar-h) - 44px); }
 .trip-map { position: absolute; inset: 0; background: var(--trip-sand); }
 .trip-map__fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 40px; color: var(--trip-muted); text-align: center; }
+.trip-map__consent { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; font-size: 14px; color: var(--trip-ink); background: var(--trip-sand); }
+.trip-map__consent[hidden] { display: none; }
+.trip-map__consent p { max-width: 34em; margin: 0; }
+.trip-map__consent button { padding: 8px 18px; border: 0; border-radius: 99px; background: var(--trip-accent); color: var(--trip-on-accent); font: inherit; font-weight: 700; cursor: pointer; }
+.trip-map__consent label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--trip-muted); cursor: pointer; }
+.trip-map__revoke { position: absolute; left: 8px; top: 8px; z-index: 3; padding: 2px 8px; border: 1px solid var(--trip-line); border-radius: 99px; background: var(--trip-surface); color: var(--trip-muted); font-size: 11px; cursor: pointer; }
+.trip-map__revoke[hidden] { display: none; }
 .trip-now { position: absolute; top: 18px; left: 18px; z-index: 3; max-width: calc(100% - 36px); display: flex; align-items: center; gap: 14px;
     padding: 10px 12px 10px 16px; border-radius: 14px; background: rgb(255 255 255 / .92); backdrop-filter: blur(10px); box-shadow: 0 8px 30px var(--trip-shadow); }
 .trip-now__day { font: 700 22px/1 var(--trip-serif); color: var(--trip-accent); white-space: nowrap; }
@@ -303,6 +310,10 @@
     .trip-hero__route { order: -1; max-width: 260px; }
     .trip-journey { display: block; }
     .trip-mapcol { height: var(--trip-map-h); z-index: 6; border-bottom: 1px solid var(--trip-line); }
+    .trip-map__consent { place-content: start stretch; justify-items: start; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 12px; text-align: left; font-size: 11.5px; line-height: 1.35; }
+    .trip-map__consent p { grid-column: 1 / -1; }
+    .trip-map__consent button { padding: 4px 12px; font-size: 12px; grid-column: 2; grid-row: 2; }
+    .trip-map__consent label { grid-column: 1; grid-row: 2; font-size: 11px; }
     .trip-now { top: auto; bottom: 10px; left: 10px; padding: 6px 8px 6px 12px; gap: 10px; }
     .trip-now__day { font-size: 18px; }
     .trip-now__meta { font-size: 12px; }

@@ -73,7 +73,16 @@
     <div class="trip-journey">
         {% block trip_map %}
             <div class="trip-mapcol">
-                <div class="trip-map" data-trip-map></div>
+                <div class="trip-map" data-trip-map>
+                    {% block trip_map_consent %}
+                        <div class="trip-map__consent" data-trip-map-consent hidden>
+                            <p>{{ 'MSC.trip_map_consent'|trans([map_hosts|join(', ')]) }}</p>
+                            <button type="button" data-trip-map-allow>{{ 'MSC.trip_map_load'|trans }}</button>
+                            <label><input type="checkbox" data-trip-map-remember> {{ 'MSC.trip_map_remember'|trans }}</label>
+                        </div>
+                    {% endblock %}
+                </div>
+                <button type="button" class="trip-map__revoke" data-trip-map-revoke hidden>{{ 'MSC.trip_map_revoke'|trans }}</button>
                 <div class="trip-now" aria-live="polite">
                     <div class="trip-now__day" data-trip-now-day>{{ 'MSC.trip_start_label'|trans }}</div>
                     <div class="trip-now__meta" data-trip-now-meta><b>{{ trip.title }}</b>{{ 'MSC.trip_scroll'|trans }}</div>

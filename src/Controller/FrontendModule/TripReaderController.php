@@ -62,6 +62,13 @@ class TripReaderController extends AbstractFrontendModuleController
         $template->set('map_style', $model->tripMapStyle ?: 'https://tiles.openfreemap.org/styles/positron');
         $template->set('map_style_dark', $model->tripMapStyleDark ?: 'https://tiles.openfreemap.org/styles/dark');
         $template->set('map_relief', (bool) $model->tripRelief);
+        // Fremde Server der Karte – die Karte lädt erst nach Zustimmung (Datenschutz)
+        $mapHosts = array_values(array_unique(array_filter([
+            parse_url($model->tripMapStyle ?: 'https://tiles.openfreemap.org/styles/positron', \PHP_URL_HOST),
+            parse_url($model->tripMapStyleDark ?: 'https://tiles.openfreemap.org/styles/dark', \PHP_URL_HOST),
+            $model->tripRelief ? 's3.amazonaws.com' : null,
+        ])));
+        $template->set('map_hosts', $mapHosts);
         $template->set('base_css', (bool) $model->tripBaseCss);
         $template->set('theme_switch', (bool) $model->tripThemeSwitch);
         // Versionsnummer gegen veraltete Dateien im Browser-Cache nach Updates

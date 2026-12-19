@@ -39,3 +39,7 @@ $GLOBALS['TL_LANG']['MSC']['trip_theme'] = 'Colour scheme';
 $GLOBALS['TL_LANG']['MSC']['trip_theme_light'] = 'Light';
 $GLOBALS['TL_LANG']['MSC']['trip_theme_dark'] = 'Dark';
 $GLOBALS['TL_LANG']['MSC']['trip_theme_system'] = 'Like the device';
+$GLOBALS['TL_LANG']['MSC']['trip_map_consent'] = 'The map is loaded from third-party servers (%s), which receive your IP address.';
+$GLOBALS['TL_LANG']['MSC']['trip_map_load'] = 'Load map';
+$GLOBALS['TL_LANG']['MSC']['trip_map_remember'] = 'Always load the map (stored in this browser)';
+$GLOBALS['TL_LANG']['MSC']['trip_map_revoke'] = 'Stop loading the map automatically';

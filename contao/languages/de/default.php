@@ -39,3 +39,7 @@ $GLOBALS['TL_LANG']['MSC']['trip_theme'] = 'Farbschema';
 $GLOBALS['TL_LANG']['MSC']['trip_theme_light'] = 'Hell';
 $GLOBALS['TL_LANG']['MSC']['trip_theme_dark'] = 'Dunkel';
 $GLOBALS['TL_LANG']['MSC']['trip_theme_system'] = 'Wie das Gerät';
+$GLOBALS['TL_LANG']['MSC']['trip_map_consent'] = 'Die Karte wird von fremden Servern geladen (%s). Dabei wird deine IP-Adresse dorthin übertragen.';
+$GLOBALS['TL_LANG']['MSC']['trip_map_load'] = 'Karte laden';
+$GLOBALS['TL_LANG']['MSC']['trip_map_remember'] = 'Karte immer laden (wird in diesem Browser gespeichert)';
+$GLOBALS['TL_LANG']['MSC']['trip_map_revoke'] = 'Karte nicht mehr automatisch laden';

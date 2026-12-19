@@ -22,6 +22,11 @@
         return out;
     };
 
+    // Schnittstelle für eine Cookie-/Einwilligungsverwaltung: Karte freigeben
+    window.reisetagebuch = Object.assign(window.reisetagebuch || {}, {
+        allowMap() { this.mapAllowed = true; document.dispatchEvent(new Event('trip:map-consent')); },
+    });
+
     function init(root) {
         const T = JSON.parse(root.dataset.trip || '{}');
         const P = T.points || [];
@@ -165,83 +170,106 @@
         let map = null, mapReady = false, bounds = null;
         const pad = () => (isMobile() ? { top: 30, bottom: 60, left: 30, right: 30 } : { top: 100, bottom: 120, left: 40, right: 40 });
 
-        if (mapEl && ml) {
-            bounds = coords.reduce((b, c) => b.extend(c), new ml.LngLatBounds(coords[0], coords[0]));
-            try {
-                map = new ml.Map({ container: mapEl, style: T.styleDark && getComputedStyle(root).getPropertyValue('--trip-dark').trim() === '1' ? T.styleDark : T.style, bounds, fitBoundsOptions: { padding: pad(), maxZoom: 11 }, attributionControl: { compact: true } });
-            } catch (e) {
+        /* Datenschutz: Die Karte lädt Stil, Kacheln und Schriften von fremden Servern – erst nach Zustimmung.
+           Zustimmung: Klick auf „Karte laden“, gemerkt in localStorage (trip-map-consent), oder von außen
+           (z. B. eine Cookie-Verwaltung) per window.reisetagebuch.allowMap() bzw. Ereignis „trip:map-consent“. */
+        const consentKey = 'trip-map-consent';
+        const remembered = () => { try { return localStorage.getItem(consentKey) === '1'; } catch (e) { return false; } };
+        const consentEl = $('[data-trip-map-consent]'), revokeEl = $('[data-trip-map-revoke]');
+        let mapStarted = false;
+        function startMap() {
+            if (mapStarted) return;
+            mapStarted = true;
+            if (consentEl) consentEl.hidden = true;
+            if (revokeEl) revokeEl.hidden = !remembered();
+            if (mapEl && ml) {
+                bounds = coords.reduce((b, c) => b.extend(c), new ml.LngLatBounds(coords[0], coords[0]));
+                try {
+                    map = new ml.Map({ container: mapEl, style: T.styleDark && getComputedStyle(root).getPropertyValue('--trip-dark').trim() === '1' ? T.styleDark : T.style, bounds, fitBoundsOptions: { padding: pad(), maxZoom: 11 }, attributionControl: { compact: true } });
+                } catch (e) {
+                    mapEl.innerHTML = `<div class="trip-map__fallback">${L.mapError}</div>`;
+                }
+            } else if (mapEl) {
                 mapEl.innerHTML = `<div class="trip-map__fallback">${L.mapError}</div>`;
             }
-        } else if (mapEl) {
-            mapEl.innerHTML = `<div class="trip-map__fallback">${L.mapError}</div>`;
-        }
 
-        if (map) {
-            map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
-            map.scrollZoom.disable(); // Scrollen gehört dem Tagebuch
-            // Farben kommen aus den CSS-Variablen, damit Tag-/Nachtmodus und eigene Themes greifen
-            const css = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
-            const isDark = () => css('--trip-dark', '0') === '1';
-            let styleDark = isDark();
-            // Wird bei jedem Stil (auch nach dem Wechsel Tag/Nacht) neu aufgebaut: Beschriftung, Relief, Route
-            const decorate = () => {
-                const accent = css('--trip-accent', '#c4502f'), surface = css('--trip-surface', '#fff');
-                map.getStyle().layers.forEach((l) => {
-                    if (l.type === 'symbol' && l.layout && l.layout['text-field']) {
-                        const key = de ? 'name:de' : 'name:en';
-                        map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', key], ['get', 'name:latin'], ['get', 'name_int'], ['get', 'name']]);
-                    }
-                });
-                if (T.relief) {
-                    const firstSymbol = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-                    map.addSource('trip-dem', { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 12,
-                        tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], attribution: 'Mapzen/AWS Terrain Tiles' });
-                    map.addLayer({ id: 'trip-relief', type: 'hillshade', source: 'trip-dem', paint: isDark()
-                        ? { 'hillshade-shadow-color': '#000', 'hillshade-highlight-color': '#3a3a3a', 'hillshade-exaggeration': 0.45 }
-                        : { 'hillshade-shadow-color': '#5b4632', 'hillshade-highlight-color': '#fffaf0', 'hillshade-exaggeration': 0.5 } }, firstSymbol);
-                }
-                const line = (c) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: c } });
-                map.addSource('trip-all', { type: 'geojson', data: line(coords) });
-                map.addSource('trip-done', { type: 'geojson', data: line([coords[0], coords[0]]) });
-                map.addSource('trip-leg', { type: 'geojson', data: line([coords[0], coords[0]]) });
-                map.addSource('trip-head', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Point', coordinates: coords[0] } } });
-                const round = { 'line-cap': 'round', 'line-join': 'round' };
-                map.addLayer({ id: 'trip-all', type: 'line', source: 'trip-all', paint: { 'line-color': css('--trip-route', '#a8977f'), 'line-width': 2, 'line-dasharray': [1.5, 2] }, layout: { 'line-cap': 'round' } });
-                map.addLayer({ id: 'trip-done', type: 'line', source: 'trip-done', paint: { 'line-color': accent, 'line-width': 2.5, 'line-opacity': 0.45 }, layout: round });
-                map.addLayer({ id: 'trip-leg-casing', type: 'line', source: 'trip-leg', paint: { 'line-color': surface, 'line-width': 9, 'line-opacity': 0.9 }, layout: round });
-                map.addLayer({ id: 'trip-leg', type: 'line', source: 'trip-leg', paint: { 'line-color': accent, 'line-width': 4.5 }, layout: round });
-                map.addLayer({ id: 'trip-head-halo', type: 'circle', source: 'trip-head', paint: { 'circle-radius': 16, 'circle-color': accent, 'circle-opacity': 0 } });
-                map.addLayer({ id: 'trip-head', type: 'circle', source: 'trip-head', paint: { 'circle-radius': 6, 'circle-color': accent, 'circle-stroke-color': surface, 'circle-stroke-width': 2.5, 'circle-opacity': 0, 'circle-stroke-opacity': 0 } });
-                if (mapReady) drawRoute(cur);
-            };
-            map.on('style.load', decorate);
-            map.on('load', () => {
-                P.forEach((p, i) => {
-                    const el = document.createElement('div');
-                    el.className = 'trip-marker'; el.textContent = i + 1; el.title = `${L.day} ${p.day} · ${p.title}`;
-                    el.addEventListener('click', () => goTo(i));
-                    markers.push(el);
-                    new ml.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(map);
-                    (p.markers || []).forEach((m) => {
-                        const own = document.createElement('div');
-                        own.className = 'trip-own-marker'; own.textContent = '📌'; own.title = m.label || '';
-                        const mk = new ml.Marker({ element: own, anchor: 'bottom' }).setLngLat([+m.lng, +m.lat]);
-                        if (m.label) mk.setPopup(new ml.Popup({ offset: 18 }).setText(m.label));
-                        mk.addTo(map);
+            if (map) {
+                map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
+                map.scrollZoom.disable(); // Scrollen gehört dem Tagebuch
+                // Farben kommen aus den CSS-Variablen, damit Tag-/Nachtmodus und eigene Themes greifen
+                const css = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+                const isDark = () => css('--trip-dark', '0') === '1';
+                let styleDark = isDark();
+                // Wird bei jedem Stil (auch nach dem Wechsel Tag/Nacht) neu aufgebaut: Beschriftung, Relief, Route
+                const decorate = () => {
+                    const accent = css('--trip-accent', '#c4502f'), surface = css('--trip-surface', '#fff');
+                    map.getStyle().layers.forEach((l) => {
+                        if (l.type === 'symbol' && l.layout && l.layout['text-field']) {
+                            const key = de ? 'name:de' : 'name:en';
+                            map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', key], ['get', 'name:latin'], ['get', 'name_int'], ['get', 'name']]);
+                        }
                     });
+                    if (T.relief) {
+                        const firstSymbol = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+                        map.addSource('trip-dem', { type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 12,
+                            tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], attribution: 'Mapzen/AWS Terrain Tiles' });
+                        map.addLayer({ id: 'trip-relief', type: 'hillshade', source: 'trip-dem', paint: isDark()
+                            ? { 'hillshade-shadow-color': '#000', 'hillshade-highlight-color': '#3a3a3a', 'hillshade-exaggeration': 0.45 }
+                            : { 'hillshade-shadow-color': '#5b4632', 'hillshade-highlight-color': '#fffaf0', 'hillshade-exaggeration': 0.5 } }, firstSymbol);
+                    }
+                    const line = (c) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: c } });
+                    map.addSource('trip-all', { type: 'geojson', data: line(coords) });
+                    map.addSource('trip-done', { type: 'geojson', data: line([coords[0], coords[0]]) });
+                    map.addSource('trip-leg', { type: 'geojson', data: line([coords[0], coords[0]]) });
+                    map.addSource('trip-head', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Point', coordinates: coords[0] } } });
+                    const round = { 'line-cap': 'round', 'line-join': 'round' };
+                    map.addLayer({ id: 'trip-all', type: 'line', source: 'trip-all', paint: { 'line-color': css('--trip-route', '#a8977f'), 'line-width': 2, 'line-dasharray': [1.5, 2] }, layout: { 'line-cap': 'round' } });
+                    map.addLayer({ id: 'trip-done', type: 'line', source: 'trip-done', paint: { 'line-color': accent, 'line-width': 2.5, 'line-opacity': 0.45 }, layout: round });
+                    map.addLayer({ id: 'trip-leg-casing', type: 'line', source: 'trip-leg', paint: { 'line-color': surface, 'line-width': 9, 'line-opacity': 0.9 }, layout: round });
+                    map.addLayer({ id: 'trip-leg', type: 'line', source: 'trip-leg', paint: { 'line-color': accent, 'line-width': 4.5 }, layout: round });
+                    map.addLayer({ id: 'trip-head-halo', type: 'circle', source: 'trip-head', paint: { 'circle-radius': 16, 'circle-color': accent, 'circle-opacity': 0 } });
+                    map.addLayer({ id: 'trip-head', type: 'circle', source: 'trip-head', paint: { 'circle-radius': 6, 'circle-color': accent, 'circle-stroke-color': surface, 'circle-stroke-width': 2.5, 'circle-opacity': 0, 'circle-stroke-opacity': 0 } });
+                    if (mapReady) drawRoute(cur);
+                };
+                map.on('style.load', decorate);
+                map.on('load', () => {
+                    P.forEach((p, i) => {
+                        const el = document.createElement('div');
+                        el.className = 'trip-marker'; el.textContent = i + 1; el.title = `${L.day} ${p.day} · ${p.title}`;
+                        el.addEventListener('click', () => goTo(i));
+                        markers.push(el);
+                        new ml.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(map);
+                        (p.markers || []).forEach((m) => {
+                            const own = document.createElement('div');
+                            own.className = 'trip-own-marker'; own.textContent = '📌'; own.title = m.label || '';
+                            const mk = new ml.Marker({ element: own, anchor: 'bottom' }).setLngLat([+m.lng, +m.lat]);
+                            if (m.label) mk.setPopup(new ml.Popup({ offset: 18 }).setText(m.label));
+                            mk.addTo(map);
+                        });
+                    });
+                    mapReady = true; drawRoute(cur); applyActive(true);
                 });
-                mapReady = true; drawRoute(cur); applyActive(true);
+                // Tag-/Nachtmodus: Umschalter (Ereignis trip:theme) oder Geräteeinstellung → passenden Kartenstil laden
+                const restyle = () => {
+                    const dark = isDark();
+                    if (dark === styleDark || !T.styleDark) return;
+                    styleDark = dark;
+                    map.setStyle(dark ? T.styleDark : T.style);
+                };
+                document.documentElement.addEventListener('trip:theme', restyle);
+                matchMedia('(prefers-color-scheme: dark)').addEventListener('change', restyle);
+                map.on('error', (e) => { if (!mapReady && e?.error?.status) mapEl.insertAdjacentHTML('beforeend', `<div class="trip-map__fallback">${L.mapError}</div>`); });
+            }
+        }
+        if (mapEl) {
+            if (window.reisetagebuch?.mapAllowed || remembered()) startMap();
+            else if (consentEl) consentEl.hidden = false;
+            $('[data-trip-map-allow]')?.addEventListener('click', () => {
+                if ($('[data-trip-map-remember]')?.checked) { try { localStorage.setItem(consentKey, '1'); } catch (e) { /* privater Modus */ } }
+                startMap();
             });
-            // Tag-/Nachtmodus: Umschalter (Ereignis trip:theme) oder Geräteeinstellung → passenden Kartenstil laden
-            const restyle = () => {
-                const dark = isDark();
-                if (dark === styleDark || !T.styleDark) return;
-                styleDark = dark;
-                map.setStyle(dark ? T.styleDark : T.style);
-            };
-            document.documentElement.addEventListener('trip:theme', restyle);
-            matchMedia('(prefers-color-scheme: dark)').addEventListener('change', restyle);
-            map.on('error', (e) => { if (!mapReady && e?.error?.status) mapEl.insertAdjacentHTML('beforeend', `<div class="trip-map__fallback">${L.mapError}</div>`); });
+            document.addEventListener('trip:map-consent', startMap);
+            revokeEl?.addEventListener('click', () => { try { localStorage.removeItem(consentKey); } catch (e) { /* egal */ } revokeEl.hidden = true; });
         }
 
         /* ---------- Bezug Bericht/Medien ↔ Karte ---------- */
