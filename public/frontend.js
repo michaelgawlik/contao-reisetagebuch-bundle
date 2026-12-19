@@ -5,7 +5,7 @@
  */
 (() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isMobile = () => matchMedia('(max-width: 900px)').matches;
+    const isMobile = () => matchMedia('(max-width: 56.25rem)').matches;
     const de = (document.documentElement.lang || 'de').startsWith('de');
     const L = de
         ? { day: 'Tag', start: 'Start', overview: 'Übersicht', scroll: 'Punkte, scrolle, um mitzureisen', point: 'Punkt', mapError: 'Karte konnte nicht geladen werden.' }

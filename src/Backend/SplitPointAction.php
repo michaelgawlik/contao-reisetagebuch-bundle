@@ -104,7 +104,7 @@ class SplitPointAction
 <input type="hidden" name="REQUEST_TOKEN" value="%s">
 <fieldset class="tl_box"><legend>%s</legend>
 <p class="tl_help tl_tip">%s</p>
-<style>.trip-split{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.trip-split-item{display:grid;gap:4px;width:160px;cursor:pointer}.trip-split-thumb{display:grid;place-items:center;width:160px;height:120px;border-radius:4px;overflow:hidden;background:rgb(128 128 128/.2);outline:3px solid transparent}.trip-split-item input{position:absolute;opacity:0}.trip-split-item input:checked+.trip-split-thumb{outline-color:#f47c00}.trip-split-name{font-size:.85em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>
+<style>.trip-split{display:flex;flex-wrap:wrap;gap:.625rem;margin:.625rem 0}.trip-split-item{display:grid;gap:.25rem;width:10rem;cursor:pointer}.trip-split-thumb{display:grid;place-items:center;width:10rem;height:7.5rem;border-radius:.25rem;overflow:hidden;background:rgb(128 128 128/.2);outline:.1875rem solid transparent}.trip-split-item input{position:absolute;opacity:0}.trip-split-item input:checked+.trip-split-thumb{outline-color:#f47c00}.trip-split-name{font-size:.85em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>
 <div class="trip-split">%s</div>
 </fieldset>
 </div>
