@@ -1,0 +1,132 @@
+{% extends '@Contao/frontend_module/_base.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{#
+  Reise „Mitreisen“. Überschreibbar im Template Studio; einzelne Teile über die Blöcke
+  (trip_hero, trip_map, trip_intro, trip_day, trip_neighbours, trip_lightbox) oder
+  das Teil-Template @Contao/component/_trip_point.html.twig.
+  Das JavaScript liest nur data-Attribute (data-trip, data-trip-point, data-trip-media …).
+#}
+
+{% block attributes %}{{ attributes.addClass('trip').set('data-trip', {
+    points: trip.mapData,
+    style: map_style,
+    relief: map_relief,
+    title: trip.title,
+}|json_encode) }}{% endblock %}
+
+{% block content %}
+    {% block trip_assets %}
+        {% add 'reisetagebuch_maplibre_css' to head %}<link rel="stylesheet" href="{{ asset('vendor/maplibre-gl-5.24.2/maplibre-gl.css', 'reisetagebuch') }}">{% endadd %}
+        {% if base_css %}{% add 'reisetagebuch_css' to head %}<link rel="stylesheet" href="{{ asset('frontend.css', 'reisetagebuch') }}?v={{ asset_version }}">{% endadd %}{% endif %}
+        {% add 'reisetagebuch_maplibre_js' to body %}<script src="{{ asset('vendor/maplibre-gl-5.24.2/maplibre-gl.js', 'reisetagebuch') }}"></script>{% endadd %}
+        {% add 'reisetagebuch_js' to body %}<script src="{{ asset('frontend.js', 'reisetagebuch') }}?v={{ asset_version }}"></script>{% endadd %}
+    {% endblock %}
+
+    {% block trip_bar %}
+        <div class="trip-bar" data-trip-bar>
+            <span class="trip-bar__name">{{ trip.title }}{% if trip.monthYear %} · {{ trip.monthYear }}{% endif %}</span>
+            <span class="trip-bar__progress"><span data-trip-progress></span></span>
+        </div>
+    {% endblock %}
+
+    {% block trip_hero %}
+        <header class="trip-hero"{% if trip.hero %} style="--trip-hero: url('{{ trip.hero.full|e('css') }}')"{% endif %} data-trip-hero>
+            <div class="trip-hero__inner">
+                <div>
+                    <div class="trip-hero__crumbs">
+                        {% if overview_url %}<a href="{{ overview_url }}">{{ 'MSC.trip_overview'|trans }}</a> · {% endif %}
+                        {{ trip.monthYear }}
+                    </div>
+                    <h1 class="trip-hero__title">{{ trip.title }}</h1>
+                    {% if trip.teaser %}<p class="trip-hero__teaser">{{ trip.teaser }}</p>{% endif %}
+                    {% block trip_facts %}
+                        <ul class="trip-facts">
+                            <li><b>{{ trip.totalDays }}</b><span>{{ 'MSC.trip_days'|trans }}</span></li>
+                            <li><b>{{ trip.points|length }}</b><span>{{ 'MSC.trip_points'|trans }}</span></li>
+                            {% if trip.km > 0 %}<li><b>≈ {{ (trip.km / 50)|round * 50 }} km</b><span>{{ 'MSC.trip_distance'|trans }}</span></li>{% endif %}
+                            {% if trip.companionsAll %}<li><b>{{ trip.companionsAll|length }}</b><span>{{ 'MSC.trip_companions'|trans }}</span></li>{% endif %}
+                        </ul>
+                    {% endblock %}
+                    {% block trip_chips %}
+                        <div class="trip-chips">
+                            {% for c in trip.countryList %}<a class="trip-chip" href="{{ overview_url ? overview_url ~ '?land=' ~ c.code : '#' }}">{{ c.flag }} {{ c.name }}</a>{% endfor %}
+                            {% for t in trip.types %}<a class="trip-chip" href="{{ overview_url ? overview_url ~ '?art=' ~ t.alias : '#' }}">{{ t.title }}</a>{% endfor %}
+                        </div>
+                    {% endblock %}
+                    {% if trip.points %}<button type="button" class="trip-start" data-trip-go="0">{{ 'MSC.trip_start'|trans }} <span aria-hidden="true">↓</span></button>{% endif %}
+                </div>
+                {% if trip.points|length > 1 %}
+                    <div class="trip-hero__route">
+                        <svg class="trip-route" data-trip-route viewBox="0 0 400 400" role="img" aria-label="{{ 'MSC.trip_route'|trans }}"></svg>
+                    </div>
+                {% endif %}
+            </div>
+        </header>
+    {% endblock %}
+
+    <div class="trip-journey">
+        {% block trip_map %}
+            <div class="trip-mapcol">
+                <div class="trip-map" data-trip-map></div>
+                <div class="trip-now" aria-live="polite">
+                    <div class="trip-now__day" data-trip-now-day>{{ 'MSC.trip_start_label'|trans }}</div>
+                    <div class="trip-now__meta" data-trip-now-meta><b>{{ trip.title }}</b>{{ 'MSC.trip_scroll'|trans }}</div>
+                    <div class="trip-now__step">
+                        <button type="button" data-trip-prev aria-label="{{ 'MSC.trip_prev_point'|trans }}">←</button>
+                        <button type="button" data-trip-next aria-label="{{ 'MSC.trip_next_point'|trans }}">→</button>
+                    </div>
+                </div>
+                <div class="trip-timeline"><svg data-trip-timeline viewBox="0 0 1000 54" preserveAspectRatio="none"></svg></div>
+            </div>
+        {% endblock %}
+
+        <div class="trip-log">
+            {% block trip_intro %}
+                <section class="trip-intro">
+                    <div class="trip-intro__kicker">{{ trip.points|length }} {{ 'MSC.trip_points'|trans }} · {{ trip.totalDays }} {{ 'MSC.trip_days'|trans }}</div>
+                    <h2>{{ 'MSC.trip_stations'|trans }}</h2>
+                    {% if trip.companionFilter %}
+                        <p class="trip-filter-note">{{ 'MSC.trip_only_with'|trans([trip.companionFilter.name]) }} · <a href="{{ trip_url }}">{{ 'MSC.trip_show_all'|trans }}</a></p>
+                    {% endif %}
+                    <ol>
+                        {% for p in trip.visiblePoints %}
+                            <li><a href="#{{ p.alias }}" data-trip-go="{{ p.index }}"><span>{{ 'MSC.trip_day'|trans }} {{ p.day }}</span>{{ p.title }}</a></li>
+                        {% endfor %}
+                    </ol>
+                </section>
+            {% endblock %}
+
+            {% for day in trip.days %}
+                {% block trip_day %}
+                    <section class="trip-day">
+                        <div class="trip-day__head" id="tag-{{ day.day }}"><b>{{ 'MSC.trip_day'|trans }} {{ day.day }}</b><span>{{ day.label }}</span></div>
+                        {% for point in day.points %}
+                            {% include '@Contao/component/_trip_point.html.twig' %}
+                        {% endfor %}
+                    </section>
+                {% endblock %}
+            {% endfor %}
+        </div>
+    </div>
+
+    {% block trip_neighbours %}
+        {% if trip.neighbours.prev or trip.neighbours.next %}
+            <nav class="trip-neighbours">
+                {% for key, n in {prev: trip.neighbours.prev, next: trip.neighbours.next} %}
+                    {% if n %}<a href="{{ n.href }}"{% if n.hero %} style="--trip-hero: url('{{ n.hero.src|e('css') }}')"{% endif %}><span><small>{{ ('MSC.trip_' ~ key)|trans }}</small><b>{{ n.title }}</b></span></a>{% endif %}
+                {% endfor %}
+            </nav>
+        {% endif %}
+    {% endblock %}
+
+    {% block trip_lightbox %}
+        <dialog class="trip-lightbox" data-trip-lightbox>
+            <div class="trip-lightbox__stage" data-trip-lightbox-stage></div>
+            <div class="trip-lightbox__caption" data-trip-lightbox-caption></div>
+            <button type="button" class="trip-lightbox__close" data-trip-lightbox-close aria-label="{{ 'MSC.close'|trans }}">×</button>
+            <button type="button" class="trip-lightbox__prev" data-trip-lightbox-prev aria-label="{{ 'MSC.trip_prev_media'|trans }}">‹</button>
+            <button type="button" class="trip-lightbox__next" data-trip-lightbox-next aria-label="{{ 'MSC.trip_next_media'|trans }}">›</button>
+        </dialog>
+    {% endblock %}
+{% endblock %}

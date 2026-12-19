@@ -1,0 +1,419 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MichaelGawlik\ReisetagebuchBundle\Frontend;
+
+use Contao\ContentModel;
+use Contao\Controller;
+use Contao\CoreBundle\Framework\ContaoFramework;
+use Contao\CoreBundle\Image\Studio\Studio;
+use Contao\CoreBundle\Intl\Countries;
+use Contao\StringUtil;
+use Doctrine\DBAL\Connection;
+use MichaelGawlik\ReisetagebuchBundle\Media\CaptureTimeReader;
+use MichaelGawlik\ReisetagebuchBundle\Media\GpxTrack;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Path;
+
+/**
+ * Bereitet Reisen und Reisepunkte für die Frontend-Templates auf (nur Arrays, keine Ausgabe).
+ * Die Templates entscheiden über das Markup und sind im Template Studio überschreibbar.
+ */
+class TripPresenter
+{
+    public const VIDEO_EXTENSIONS = ['mp4', 'm4v', 'mov', 'webm'];
+
+    /** @var array<int, array<string, mixed>> */
+    private array $companions = [];
+
+    /** @var array<int, array<string, mixed>> */
+    private array $types = [];
+
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly ContaoFramework $framework,
+        private readonly Studio $studio,
+        private readonly Countries $countries,
+        private readonly CaptureTimeReader $captureTimeReader,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
+    ) {
+    }
+
+    /**
+     * Alle veröffentlichten Reisen, neueste zuerst, optional gefiltert.
+     *
+     * @param array{land?: string, art?: string, mit?: string} $filter
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function trips(array $filter, mixed $imageSize, string $locale): array
+    {
+        $rows = $this->connection->fetchAllAssociative("SELECT * FROM tl_trip WHERE published = 1 ORDER BY startDate = 0 DESC, startDate DESC, id DESC");
+        $type = $this->typeByAlias($filter['art'] ?? '');
+        $companion = $this->companionByAlias($filter['mit'] ?? '');
+        $land = strtoupper($filter['land'] ?? '');
+        $trips = [];
+
+        foreach ($rows as $row) {
+            $countries = StringUtil::deserialize($row['countries'], true);
+            $types = array_map('intval', StringUtil::deserialize($row['filterTypes'], true));
+            $people = array_map('intval', StringUtil::deserialize($row['filterCompanions'], true));
+
+            if ('' !== $land && !\in_array($land, $countries, true)) {
+                continue;
+            }
+
+            if (($filter['art'] ?? '') !== '' && (!$type || !\in_array((int) $type['id'], $types, true))) {
+                continue;
+            }
+
+            if (($filter['mit'] ?? '') !== '' && (!$companion || !\in_array((int) $companion['id'], $people, true))) {
+                continue;
+            }
+
+            $trips[] = $this->tripSummary($row, $imageSize, $locale);
+        }
+
+        return $trips;
+    }
+
+    /**
+     * Filterwerte, die in den Reisen vorkommen (für die Filterleiste).
+     *
+     * @return array{land: array<string, string>, art: array<string, string>, mit: array<string, string>}
+     */
+    public function filterOptions(string $locale): array
+    {
+        $rows = $this->connection->fetchAllAssociative('SELECT countries, filterTypes, filterCompanions FROM tl_trip WHERE published = 1');
+        $names = $this->countries->getCountries($locale);
+        $land = $art = $mit = [];
+
+        foreach ($rows as $row) {
+            foreach (StringUtil::deserialize($row['countries'], true) as $cc) {
+                $land[strtolower((string) $cc)] = $names[$cc] ?? $cc;
+            }
+
+            foreach (StringUtil::deserialize($row['filterTypes'], true) as $id) {
+                if ($t = $this->type((int) $id)) {
+                    $art[$t['alias']] = $t['title'];
+                }
+            }
+
+            foreach (StringUtil::deserialize($row['filterCompanions'], true) as $id) {
+                if ($c = $this->companion((int) $id)) {
+                    $mit[$c['alias']] = $c['name'];
+                }
+            }
+        }
+
+        asort($land, SORT_LOCALE_STRING);
+        asort($art, SORT_LOCALE_STRING);
+        asort($mit, SORT_LOCALE_STRING);
+
+        return ['land' => $land, 'art' => $art, 'mit' => $mit];
+    }
+
+    public function findTrip(string $aliasOrId): array|null
+    {
+        $row = $this->connection->fetchAssociative(
+            'SELECT * FROM tl_trip WHERE published = 1 AND (alias = ? OR id = ?)',
+            [$aliasOrId, ctype_digit($aliasOrId) ? (int) $aliasOrId : 0],
+        );
+
+        return false === $row ? null : $row;
+    }
+
+    /**
+     * Vollständige Reise mit Punkten, Tagen, Fakten und Kartendaten.
+     *
+     * @return array<string, mixed>
+     */
+    public function trip(array $row, mixed $imageSize, string $locale, string $companionFilter = ''): array
+    {
+        $names = $this->countries->getCountries($locale);
+        $tripTypes = $this->typeList(StringUtil::deserialize($row['types'], true));
+        $rows = $this->connection->fetchAllAssociative('SELECT * FROM tl_trip_point WHERE pid = ? AND published = 1 ORDER BY date, id', [$row['id']]);
+
+        $start = $rows ? $this->dayStart((int) $rows[0]['date']) : 0;
+        $points = [];
+        $km = 0.0;
+        $prev = null;
+        $media = [];
+
+        foreach ($rows as $i => $p) {
+            $pos = [(float) $p['lng'], (float) $p['lat']];
+
+            if (null !== $prev) {
+                $km += GpxTrack::haversine($prev, $pos);
+            }
+
+            $prev = $pos;
+            $types = $this->typeList(StringUtil::deserialize($p['types'], true));
+            $companions = $this->companionList(StringUtil::deserialize($p['companions'], true));
+            $gpx = $p['gpx'] ? $this->gpx($p['gpx']) : null;
+            $gallery = $this->gallery(StringUtil::deserialize($p['media'], true), $imageSize);
+            $media = [...$media, ...array_map(static fn ($m) => $m + ['point' => $i], $gallery)];
+
+            $points[] = [
+                'index' => $i,
+                'num' => $i + 1,
+                'id' => (int) $p['id'],
+                'alias' => $p['alias'] ?: 'punkt-'.$p['id'],
+                'title' => $p['title'],
+                'date' => (int) $p['date'],
+                'iso' => date('c', (int) $p['date']),
+                'day' => (int) round(($this->dayStart((int) $p['date']) - $start) / 86400) + 1,
+                'dayKey' => date('Y-m-d', (int) $p['date']),
+                'time' => date('H:i', (int) $p['date']),
+                'place' => $p['place'],
+                'lat' => (float) $p['lat'],
+                'lng' => (float) $p['lng'],
+                'country' => $p['country'],
+                'countryName' => $p['country'] ? ($names[$p['country']] ?? $p['country']) : '',
+                'flag' => self::flag((string) $p['country']),
+                'types' => $types ?: $tripTypes,
+                'typesDiffer' => [] !== $types,
+                'companions' => $companions,
+                'author' => $p['author'] ? (string) $this->connection->fetchOne('SELECT name FROM tl_user WHERE id = ?', [$p['author']]) : '',
+                'content' => $this->content((int) $p['id']),
+                'lead' => $gallery[0] ?? null,
+                'gallery' => \array_slice($gallery, 1),
+                'videoLinks' => array_values(array_filter(StringUtil::deserialize($p['videoLinks'], true), static fn ($l) => !empty($l['url']))),
+                'markers' => array_values(array_filter(StringUtil::deserialize($p['markers'], true), static fn ($m) => is_numeric($m['lat'] ?? null) && is_numeric($m['lng'] ?? null))),
+                'gpx' => $gpx,
+            ];
+        }
+
+        // Filter „An welchen Punkten war X dabei?“
+        $companion = $this->companionByAlias($companionFilter);
+        $visible = $companion
+            ? array_values(array_filter($points, static fn ($p) => \in_array($companion['alias'], array_column($p['companions'], 'alias'), true)))
+            : $points;
+
+        $days = [];
+
+        foreach ($visible as $p) {
+            $days[$p['dayKey']] ??= ['day' => $p['day'], 'date' => $p['date'], 'label' => $this->format($p['date'], 'EEEE, d. MMMM y', $locale), 'points' => []];
+            $days[$p['dayKey']]['points'][] = $p;
+        }
+
+        $end = $rows ? $this->dayStart((int) end($rows)['date']) : 0;
+        $tripCompanions = $this->companionList(StringUtil::deserialize($row['filterCompanions'], true));
+        $countryCodes = StringUtil::deserialize($row['countries'], true);
+
+        return $this->tripSummary($row, $imageSize, $locale) + [
+            'points' => $points,
+            'visiblePoints' => $visible,
+            'days' => array_values($days),
+            'companionFilter' => $companion,
+            'totalDays' => $rows ? (int) round(($end - $start) / 86400) + 1 : 0,
+            'km' => $km,
+            'companionsAll' => $tripCompanions,
+            'countryList' => array_map(static fn ($cc) => ['code' => strtolower((string) $cc), 'name' => $names[$cc] ?? $cc, 'flag' => self::flag((string) $cc)], $countryCodes),
+            'media' => $media,
+            'neighbours' => $this->neighbours($row, $imageSize, $locale),
+            'mapData' => array_map(static fn ($p) => [
+                'id' => $p['alias'],
+                'num' => $p['num'],
+                'title' => $p['title'],
+                'place' => $p['place'],
+                'flag' => $p['flag'],
+                'day' => $p['day'],
+                'iso' => $p['iso'],
+                'lat' => $p['lat'],
+                'lng' => $p['lng'],
+                'track' => $p['gpx']['line'] ?? null,
+                'markers' => $p['markers'],
+            ], $points),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function tripSummary(array $row, mixed $imageSize, string $locale): array
+    {
+        $names = $this->countries->getCountries($locale);
+        $hero = $row['heroImage'] ?: $this->firstImageOfTrip((int) $row['id']);
+
+        return [
+            'id' => (int) $row['id'],
+            'alias' => $row['alias'] ?: (string) $row['id'],
+            'title' => $row['title'],
+            'teaser' => $row['teaser'],
+            'status' => $row['status'],
+            'startDate' => (int) $row['startDate'],
+            'monthYear' => $row['startDate'] ? $this->format((int) $row['startDate'], 'MMMM y', $locale) : '',
+            'hero' => $hero ? $this->image($hero, $imageSize) : null,
+            'countries' => array_map(static fn ($cc) => ['code' => strtolower((string) $cc), 'name' => $names[$cc] ?? $cc, 'flag' => self::flag((string) $cc)], StringUtil::deserialize($row['countries'], true)),
+            'types' => $this->typeList(StringUtil::deserialize($row['filterTypes'], true)),
+        ];
+    }
+
+    /**
+     * @return array{prev: array|null, next: array|null}
+     */
+    private function neighbours(array $row, mixed $imageSize, string $locale): array
+    {
+        $prev = $this->connection->fetchAssociative('SELECT * FROM tl_trip WHERE published = 1 AND startDate > 0 AND startDate < ? ORDER BY startDate DESC LIMIT 1', [(int) $row['startDate']]);
+        $next = $this->connection->fetchAssociative('SELECT * FROM tl_trip WHERE published = 1 AND startDate > ? ORDER BY startDate LIMIT 1', [(int) $row['startDate']]);
+
+        return [
+            'prev' => $prev ? $this->tripSummary($prev, $imageSize, $locale) : null,
+            'next' => $next ? $this->tripSummary($next, $imageSize, $locale) : null,
+        ];
+    }
+
+    private function firstImageOfTrip(int $tripId): string|null
+    {
+        $media = $this->connection->fetchFirstColumn('SELECT media FROM tl_trip_point WHERE pid = ? AND published = 1 ORDER BY date', [$tripId]);
+
+        foreach ($media as $m) {
+            foreach (StringUtil::deserialize($m, true) as $uuid) {
+                $ext = (string) $this->connection->fetchOne('SELECT extension FROM tl_files WHERE uuid = ?', [$uuid]);
+
+                if (!\in_array(strtolower($ext), self::VIDEO_EXTENSIONS, true)) {
+                    return $uuid;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Fotos und Videos in Reihenfolge; Videos mit Vorschaubild.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function gallery(array $uuids, mixed $imageSize): array
+    {
+        $items = [];
+
+        foreach ($uuids as $uuid) {
+            $file = $this->connection->fetchAssociative('SELECT path, extension, tripPoster FROM tl_files WHERE uuid = ?', [$uuid]);
+
+            if (false === $file || !is_file(Path::join($this->projectDir, $file['path']))) {
+                continue;
+            }
+
+            $isVideo = \in_array(strtolower((string) $file['extension']), self::VIDEO_EXTENSIONS, true);
+            $picture = $isVideo ? ($file['tripPoster'] ? $this->image($file['tripPoster'], $imageSize) : null) : $this->image($uuid, $imageSize);
+
+            $items[] = [
+                'type' => $isVideo ? 'video' : 'image',
+                'src' => '/'.implode('/', array_map('rawurlencode', explode('/', (string) $file['path']))),
+                'mime' => $isVideo ? ('mov' === strtolower((string) $file['extension']) ? 'video/mp4' : 'video/'.strtolower((string) $file['extension'])) : null,
+                'picture' => $picture,
+                'ratio' => $picture ? $picture['ratio'] : 16 / 9,
+                // Aufnahmeort (EXIF-GPS) – verbindet Foto und Karte
+                'gps' => $isVideo ? null : $this->captureTimeReader->readGps(Path::join($this->projectDir, $file['path'])),
+            ];
+        }
+
+        return $items;
+    }
+
+    /**
+     * @return array{src: string, srcset: string, width: int, height: int, ratio: float, full: string}|null
+     */
+    private function image(string $uuid, mixed $imageSize): array|null
+    {
+        try {
+            $img = $this->studio->createFigureBuilder()->fromUuid($uuid)->setSize($imageSize ?: [1200, 1200, 'proportional'])->build()->getImage()->getImg();
+            $full = $this->studio->createFigureBuilder()->fromUuid($uuid)->setSize([2000, 2000, 'proportional'])->build()->getImage()->getImageSrc();
+        } catch (\Throwable) {
+            return null;
+        }
+
+        $w = (int) ($img['width'] ?? 0);
+        $h = (int) ($img['height'] ?? 0);
+
+        return [
+            'src' => $img['src'],
+            'srcset' => $img['srcset'] ?? $img['src'],
+            'width' => $w,
+            'height' => $h,
+            'ratio' => $h > 0 ? round($w / $h, 3) : 1.5,
+            'full' => $full,
+        ];
+    }
+
+    private function content(int $pointId): string
+    {
+        $controller = $this->framework->getAdapter(Controller::class);
+        $elements = $this->framework->getAdapter(ContentModel::class)->findPublishedByPidAndTable($pointId, 'tl_trip_point');
+        $html = '';
+
+        foreach ($elements ?? [] as $element) {
+            $html .= $controller->getContentElement($element);
+        }
+
+        return $html;
+    }
+
+    private function gpx(string $uuid): array|null
+    {
+        $path = $this->connection->fetchOne('SELECT path FROM tl_files WHERE uuid = ?', [$uuid]);
+
+        $track = $path ? GpxTrack::read(Path::join($this->projectDir, $path)) : null;
+
+        return $track ? $track + ['kmLabel' => number_format($track['km'], 1, ',', '.')] : null;
+    }
+
+    private function format(int $time, string $pattern, string $locale): string
+    {
+        return (string) (new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, date_default_timezone_get(), null, $pattern))->format($time);
+    }
+
+    private function dayStart(int $time): int
+    {
+        return (int) strtotime(date('Y-m-d 00:00:00', $time));
+    }
+
+    /** @return list<array{alias: string, title: string}> */
+    private function typeList(array $ids): array
+    {
+        return array_values(array_filter(array_map(fn ($id) => $this->type((int) $id), $ids)));
+    }
+
+    /** @return list<array{alias: string, name: string}> */
+    private function companionList(array $ids): array
+    {
+        $list = array_values(array_filter(array_map(fn ($id) => $this->companion((int) $id), $ids)));
+        usort($list, static fn ($a, $b) => strcoll($a['name'], $b['name']));
+
+        return $list;
+    }
+
+    private function type(int $id): array|null
+    {
+        return $this->types[$id] ??= ($this->connection->fetchAssociative('SELECT id, title, alias FROM tl_trip_type WHERE id = ?', [$id]) ?: null) ?? [];
+    }
+
+    private function companion(int $id): array|null
+    {
+        return $this->companions[$id] ??= ($this->connection->fetchAssociative('SELECT id, name, alias, profileUrl FROM tl_trip_companion WHERE id = ?', [$id]) ?: null) ?? [];
+    }
+
+    private function typeByAlias(string $alias): array|null
+    {
+        return '' === $alias ? null : ($this->connection->fetchAssociative('SELECT id, title, alias FROM tl_trip_type WHERE alias = ?', [$alias]) ?: null);
+    }
+
+    private function companionByAlias(string $alias): array|null
+    {
+        return '' === $alias ? null : ($this->connection->fetchAssociative('SELECT id, name, alias FROM tl_trip_companion WHERE alias = ?', [$alias]) ?: null);
+    }
+
+    public static function flag(string $cc): string
+    {
+        if (2 !== \strlen($cc)) {
+            return '';
+        }
+
+        return implode('', array_map(static fn ($c) => mb_chr(127397 + \ord($c)), str_split(strtoupper($cc))));
+    }
+}

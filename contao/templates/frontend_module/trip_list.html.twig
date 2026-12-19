@@ -1,0 +1,49 @@
+{% extends '@Contao/frontend_module/_base.html.twig' %}
+{% trans_default_domain 'contao_default' %}
+
+{# Reiseliste. Filter über ?land=, ?art=, ?mit= – überschreibbar im Template Studio. #}
+
+{% block attributes %}{{ attributes.addClass('trip-list') }}{% endblock %}
+
+{% block content %}
+    {% if base_css %}{% add 'reisetagebuch_css' to head %}<link rel="stylesheet" href="{{ asset('frontend.css', 'reisetagebuch') }}?v={{ asset_version }}">{% endadd %}{% endif %}
+
+    {% block trip_filter %}
+        <form class="trip-filter" method="get" action="{{ base_url }}">
+            {% for key, options in filter_options %}
+                {% if options %}
+                    <label>
+                        <span>{{ ('MSC.trip_filter_' ~ key)|trans }}</span>
+                        <select name="{{ key }}" onchange="this.form.submit()">
+                            <option value="">{{ 'MSC.trip_filter_all'|trans }}</option>
+                            {% for value, label in options %}<option value="{{ value }}"{{ filter[key]|default == value ? ' selected' }}>{{ label }}</option>{% endfor %}
+                        </select>
+                    </label>
+                {% endif %}
+            {% endfor %}
+            <noscript><button type="submit">{{ 'MSC.trip_filter_apply'|trans }}</button></noscript>
+            {% if filter %}<a class="trip-filter__reset" href="{{ base_url }}">{{ 'MSC.trip_filter_reset'|trans }}</a>{% endif %}
+        </form>
+    {% endblock %}
+
+    {% block trip_items %}
+        {% if trips %}
+            <div class="trip-cards">
+                {% for trip in trips %}
+                    {% block trip_card %}
+                        <a class="trip-card" href="{{ trip.href }}">
+                            {% if trip.hero %}<img src="{{ trip.hero.src }}" srcset="{{ trip.hero.srcset }}" width="{{ trip.hero.width }}" height="{{ trip.hero.height }}" alt="" loading="lazy">{% endif %}
+                            <span class="trip-card__body">
+                                <small>{{ trip.monthYear }}{% if trip.status == 'travelling' %} · {{ 'MSC.trip_travelling'|trans }}{% elseif trip.status == 'planned' %} · {{ 'MSC.trip_planned'|trans }}{% endif %}</small>
+                                <b>{{ trip.title }}</b>
+                                <span class="trip-card__chips">{% for c in trip.countries %}{{ c.flag }} {{ c.name }}{{ not loop.last ? ', ' }}{% endfor %}</span>
+                            </span>
+                        </a>
+                    {% endblock %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="trip-empty">{{ 'MSC.trip_none'|trans }}</p>
+        {% endif %}
+    {% endblock %}
+{% endblock %}

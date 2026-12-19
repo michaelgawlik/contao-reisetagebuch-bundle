@@ -1,0 +1,82 @@
+{% trans_default_domain 'contao_default' %}
+{% import _self as trip_media %}
+{# Ein Reisepunkt. Variablen: point, trip, trip_url, overview_url #}
+<article class="trip-point" id="{{ point.alias }}" data-trip-point="{{ point.index }}">
+    {% block trip_point_meta %}
+        <div class="trip-point__meta">
+            <span class="trip-point__num">{{ point.num }}</span>
+            <span class="trip-point__time">{{ point.time }} {{ 'MSC.trip_oclock'|trans }}</span>
+            {% if point.place %}<span>{{ point.place }}</span>{% endif %}
+            {% if point.country %}<span>{{ point.flag }} {{ point.countryName }}</span>{% endif %}
+            {% for t in point.types %}<a class="trip-tag{{ point.typesDiffer ? ' trip-tag--differs' }}" href="{{ overview_url ? overview_url ~ '?art=' ~ t.alias : '#' }}">{{ t.title }}</a>{% endfor %}
+        </div>
+    {% endblock %}
+
+    <h2 class="trip-point__title">{{ point.title }}</h2>
+
+    {% block trip_point_crew %}
+        {% if point.companions %}
+            <ul class="trip-crew">
+                {% for c in point.companions %}
+                    <li><a href="{{ trip_url }}?mit={{ c.alias }}" title="{{ 'MSC.trip_points_with'|trans([c.name]) }}"><i>{{ c.name|first }}</i>{{ c.name }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endblock %}
+
+    {% block trip_point_lead %}
+        {% if point.lead %}
+            {{ trip_media.item(point.lead, true) }}
+        {% endif %}
+    {% endblock %}
+
+    {% block trip_point_text %}
+        {% if point.content %}<div class="trip-point__text">{{ point.content|raw }}</div>{% endif %}
+        {% if point.author %}<div class="trip-point__author">— {{ point.author }}</div>{% endif %}
+    {% endblock %}
+
+    {% block trip_point_elevation %}
+        {% if point.gpx and point.gpx.elevation %}
+            <div class="trip-elevation" data-trip-elevation="{{ point.gpx.elevation|json_encode }}" data-trip-km="{{ point.gpx.km }}">
+                <div class="trip-elevation__head"><span>{{ 'MSC.trip_elevation'|trans }}</span><span><b>{{ point.gpx.kmLabel }} km</b> · <b>↑ {{ point.gpx.ascent }} m</b>{% if point.gpx.max %} · max <b>{{ point.gpx.max }} m</b>{% endif %}</span></div>
+                <svg viewBox="0 0 600 100" preserveAspectRatio="none"></svg>
+            </div>
+        {% endif %}
+    {% endblock %}
+
+    {% block trip_point_gallery %}
+        {% if point.gallery %}
+            <div class="trip-gallery">
+                {% for item in point.gallery %}
+                    {{ trip_media.item(item, false) }}
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endblock %}
+
+    {% block trip_point_videolinks %}
+        {% if point.videoLinks %}
+            <ul class="trip-videolinks">
+                {% for link in point.videoLinks %}
+                    <li><a href="{{ link.url }}" target="_blank" rel="noopener">▶ {{ link.title ?: link.url }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endblock %}
+</article>
+
+{# Ein Foto oder Video (Galerie und Titelbild) #}
+{% macro item(item, lead) %}
+    {% set ratio = item.ratio ?: 1.5 %}
+    <figure class="{{ lead ? 'trip-lead' : 'trip-gallery__item' }}{{ item.type == 'video' ? ' is-video' }}"
+        data-trip-media="{{ {type: item.type, src: item.type == 'video' ? item.src : (item.picture.full ?? item.src), mime: item.mime, poster: item.picture.full ?? null}|json_encode }}"
+        {% if item.gps %}data-trip-gps="{{ item.gps|join(',') }}"{% endif %}
+        {% if not lead %}style="--ratio: {{ ratio }}"{% endif %}>
+        {% if item.picture %}
+            <img src="{{ item.picture.src }}" srcset="{{ item.picture.srcset }}" width="{{ item.picture.width }}" height="{{ item.picture.height }}" alt="" loading="lazy" decoding="async">
+        {% else %}
+            <span class="trip-media__placeholder"></span>
+        {% endif %}
+        {% if item.type == 'video' %}<span class="trip-media__play" aria-hidden="true">▶</span>{% endif %}
+    </figure>
+{% endmacro %}
