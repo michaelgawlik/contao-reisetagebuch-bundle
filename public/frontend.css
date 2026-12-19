@@ -12,6 +12,14 @@
     --trip-muted: #574d44;      /* 7,8:1 auf Papier (AAA) */
     --trip-accent: #8f2f1b;     /* 7,6:1 auf Papier, Weiß darauf 8,1:1 (AAA) */
     --trip-accent-soft: #f5e0d7;
+    --trip-on-accent: #fff;     /* Schrift auf Akzentflächen */
+    --trip-surface: #fff;       /* Pillen, Felder, Aufklapper */
+    --trip-pin: #b9ab98;        /* Ränder von Markern und Zeitleiste */
+    --trip-tick: #cbbfae;
+    --trip-route: #a8977f;      /* gesamte Route auf der Karte */
+    --trip-shadow: rgb(0 0 0 / .12);
+    --trip-dark: 0;             /* 1 im Nachtmodus, z. B. für filter: invert(var(--trip-dark)) */
+    color-scheme: light;
     --trip-bar-h: 0px;          /* Höhe einer festen Kopfzeile des Themes */
     /* Schriften: nur Systemschriften, keine Webfonts von außen */
     --trip-serif: "Iowan Old Style", Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
@@ -23,6 +31,53 @@
     -webkit-font-smoothing: antialiased;
     font-kerning: normal;
 }
+
+/* ---------- Tag-/Nachtmodus ----------
+   Ohne Wahl gilt die Einstellung des Geräts (prefers-color-scheme); der Umschalter setzt
+   data-trip-theme="light|dark" am <html>. :where() hält die Spezifität niedrig, damit eigene
+   Themes die Variablen wie gewohnt mit .trip { … } überschreiben können. */
+@media (prefers-color-scheme: dark) {
+    :where(:root:not([data-trip-theme="light"])) :is(.trip, .trip-list) {
+        --trip-paper: #17130f; --trip-sand: #241e19; --trip-line: #3b322a; --trip-ink: #f3ece3;
+        --trip-muted: #c2b5a6;      /* 9:1 auf Papier (AAA) */
+        --trip-accent: #f2a07f;     /* 9:1 auf Papier, dunkle Schrift darauf 9:1 (AAA) */
+        --trip-accent-soft: #4a2a1e; --trip-on-accent: #1a120d; --trip-surface: #211b16;
+        --trip-pin: #7a6c5d; --trip-tick: #4a4036; --trip-route: #8a7a66; --trip-shadow: rgb(0 0 0 / .5);
+        --trip-dark: 1; color-scheme: dark;
+    }
+}
+:where(:root[data-trip-theme="dark"]) :is(.trip, .trip-list) {
+    --trip-paper: #17130f; --trip-sand: #241e19; --trip-line: #3b322a; --trip-ink: #f3ece3;
+    --trip-muted: #c2b5a6;
+    --trip-accent: #f2a07f;
+    --trip-accent-soft: #4a2a1e; --trip-on-accent: #1a120d; --trip-surface: #211b16;
+    --trip-pin: #7a6c5d; --trip-tick: #4a4036; --trip-route: #8a7a66; --trip-shadow: rgb(0 0 0 / .5);
+    --trip-dark: 1; color-scheme: dark;
+}
+
+/* Umschalter Hell / Dunkel / System */
+.trip, .trip-list { position: relative; }
+.trip-theme { position: absolute; top: 14px; right: 14px; z-index: 30; display: inline-flex; gap: 2px; padding: 3px; border-radius: 99px;
+    background: var(--trip-surface); color: var(--trip-ink); border: 1px solid var(--trip-line); box-shadow: 0 4px 16px var(--trip-shadow); }
+.trip-theme[hidden] { display: none; }
+.trip-theme button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+    background: none; color: var(--trip-muted); cursor: pointer; transition: background .2s, color .2s; }
+.trip-theme button:hover { color: var(--trip-ink); }
+.trip-theme button[aria-pressed="true"] { background: var(--trip-accent); color: var(--trip-on-accent); }
+.trip-theme button:focus-visible { outline: 2px solid var(--trip-accent); outline-offset: 2px; }
+.trip-theme__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.trip-list .trip-theme { top: clamp(20px, 4vw, 48px); right: clamp(16px, 4vw, 56px); }
+
+/* Kartenbedienelemente von MapLibre an das Farbschema anpassen */
+.trip .maplibregl-ctrl-group { background: var(--trip-surface); box-shadow: 0 0 0 1px var(--trip-line); }
+.trip .maplibregl-ctrl-group button + button { border-top-color: var(--trip-line); }
+.trip .maplibregl-ctrl-icon { filter: invert(var(--trip-dark)); }
+.trip .maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--trip-surface) 85%, transparent); color: var(--trip-muted); }
+.trip .maplibregl-ctrl-attrib a { color: inherit; }
+.trip .maplibregl-ctrl-attrib-button { filter: invert(var(--trip-dark)); }
+.trip .maplibregl-popup-content { background: var(--trip-surface); color: var(--trip-ink); }
+.trip .maplibregl-popup-tip { filter: brightness(calc(1 - var(--trip-dark) * .85)); }
+
 .trip h1, .trip h2, .trip h3, .trip-list h1, .trip-list h2, .trip-card__title { font-feature-settings: "kern", "liga", "onum"; text-wrap: balance; }
 .trip-point__text p { text-wrap: pretty; hyphens: auto; }
 .trip *, .trip-list * { box-sizing: border-box; }
@@ -60,7 +115,7 @@
     background: rgb(255 255 255 / .16); border: 1px solid rgb(255 255 255 / .35); text-decoration: none; color: inherit; }
 .trip-chip:hover { background: rgb(255 255 255 / .28); }
 .trip-start { margin-top: 28px; display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 99px;
-    border: 0; background: var(--trip-accent); color: #fff; font-weight: 600; font-size: 16px; box-shadow: 0 10px 30px rgb(0 0 0 / .3); }
+    border: 0; background: var(--trip-accent); color: var(--trip-on-accent); font-weight: 600; font-size: 16px; box-shadow: 0 10px 30px rgb(0 0 0 / .3); }
 .trip-start:hover { filter: brightness(1.08); }
 .trip-route { width: 100%; height: auto; overflow: visible; }
 .trip-route .r { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -81,30 +136,30 @@
 .trip-map { position: absolute; inset: 0; background: var(--trip-sand); }
 .trip-map__fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 40px; color: var(--trip-muted); text-align: center; }
 .trip-now { position: absolute; top: 18px; left: 18px; z-index: 3; max-width: calc(100% - 36px); display: flex; align-items: center; gap: 14px;
-    padding: 10px 12px 10px 16px; border-radius: 14px; background: rgb(255 255 255 / .92); backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgb(0 0 0 / .12); }
+    padding: 10px 12px 10px 16px; border-radius: 14px; background: rgb(255 255 255 / .92); backdrop-filter: blur(10px); box-shadow: 0 8px 30px var(--trip-shadow); }
 .trip-now__day { font: 700 22px/1 var(--trip-serif); color: var(--trip-accent); white-space: nowrap; }
 .trip-now__meta { font-size: 13px; line-height: 1.35; }
 .trip-now__meta b { display: block; font-size: 15px; }
 .trip-now__step { display: flex; gap: 4px; margin-left: 6px; }
-.trip-now__step button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--trip-line); background: #fff; color: var(--trip-ink); }
+.trip-now__step button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--trip-line); background: var(--trip-surface); color: var(--trip-ink); }
 .trip-now__step button:hover { border-color: var(--trip-accent); color: var(--trip-accent); }
 .trip-now__step button:disabled { opacity: .35; cursor: default; }
 .trip-timeline { position: absolute; left: 18px; right: 18px; bottom: 18px; z-index: 3; padding: 10px 16px 6px;
-    background: rgb(255 255 255 / .92); backdrop-filter: blur(10px); border-radius: 14px; box-shadow: 0 8px 30px rgb(0 0 0 / .12); }
+    background: rgb(255 255 255 / .92); backdrop-filter: blur(10px); border-radius: 14px; box-shadow: 0 8px 30px var(--trip-shadow); }
 .trip-timeline svg { width: 100%; height: 54px; display: block; overflow: visible; }
 .trip-timeline .base { stroke: var(--trip-line); stroke-width: 4; stroke-linecap: round; }
 .trip-timeline .done { stroke: var(--trip-accent); stroke-width: 4; stroke-linecap: round; }
-.trip-timeline .tick { stroke: #cbbfae; stroke-width: 1; }
+.trip-timeline .tick { stroke: var(--trip-tick); stroke-width: 1; }
 .trip-timeline .lbl { font: 11px var(--trip-sans); fill: var(--trip-muted); text-anchor: middle; }
-.trip-timeline .dot { fill: #fff; stroke: #b9ab98; stroke-width: 2; cursor: pointer; }
+.trip-timeline .dot { fill: var(--trip-surface); stroke: var(--trip-pin); stroke-width: 2; cursor: pointer; }
 .trip-timeline .dot.visited { stroke: var(--trip-accent); fill: var(--trip-accent-soft); }
-.trip-timeline .dot.active { fill: var(--trip-accent); stroke: #fff; stroke-width: 3; r: 8; }
+.trip-timeline .dot.active { fill: var(--trip-accent); stroke: var(--trip-surface); stroke-width: 3; r: 8; }
 
 .trip-marker { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-    font: 700 11px var(--trip-sans); color: var(--trip-muted); background: #fff; border: 2px solid #b9ab98; box-shadow: 0 2px 8px rgb(0 0 0 / .18); transition: transform .2s; }
+    font: 700 11px var(--trip-sans); color: var(--trip-muted); background: var(--trip-surface); border: 2px solid var(--trip-pin); box-shadow: 0 2px 8px rgb(0 0 0 / .18); transition: transform .2s; }
 .trip-marker:hover { transform: scale(1.15); }
 .trip-marker.visited { border-color: var(--trip-accent); color: var(--trip-accent); }
-.trip-marker.active { background: var(--trip-accent); color: #fff; border-color: #fff; transform: scale(1.3); z-index: 2; }
+.trip-marker.active { background: var(--trip-accent); color: var(--trip-on-accent); border-color: var(--trip-surface); transform: scale(1.3); z-index: 2; }
 .trip-marker.active::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid var(--trip-accent); animation: trip-pulse 2s ease-out infinite; }
 .trip-own-marker { font-size: 20px; line-height: 1; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .4)); }
 @keyframes trip-pulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
@@ -135,18 +190,18 @@
 .trip-point__num { transition: transform .2s, box-shadow .2s; }
 .trip-point.is-active .trip-point__num { transform: scale(1.25); box-shadow: 0 0 0 4px var(--trip-accent-soft); }
 .trip-marker.is-hover { transform: scale(1.35); border-color: var(--trip-accent); }
-.trip-photo-dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--trip-accent); box-shadow: 0 1px 4px rgb(0 0 0 / .3); cursor: zoom-in; transition: transform .2s; }
+.trip-photo-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--trip-surface); border: 3px solid var(--trip-accent); box-shadow: 0 1px 4px rgb(0 0 0 / .3); cursor: zoom-in; transition: transform .2s; }
 .trip-photo-dot.is-hover { transform: scale(1.7); background: var(--trip-accent); }
 [data-trip-gps] { cursor: zoom-in; }
 .trip-point__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 14px; color: var(--trip-muted); margin-bottom: 8px; }
 .trip-point__time { font-weight: 700; color: var(--trip-ink); font-variant-numeric: tabular-nums; }
-.trip-point__num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--trip-sans); color: #fff; background: var(--trip-accent); }
+.trip-point__num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--trip-sans); color: var(--trip-on-accent); background: var(--trip-accent); }
 .trip-tag { display: inline-flex; padding: 1px 10px; border-radius: 99px; background: var(--trip-sand); color: var(--trip-ink); font-size: 12px; text-decoration: none; }
 .trip-tag--differs { background: var(--trip-accent-soft); }
 .trip-point__title { font: 700 clamp(28px, 2.6vw, 38px)/1.15 var(--trip-serif); margin: 0 0 14px; letter-spacing: -.01em; }
 .trip-crew { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 22px; padding: 0; list-style: none; }
-.trip-crew span { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: 99px; background: #fff; border: 1px solid var(--trip-line); text-decoration: none; font-size: 13px; }
-.trip-crew i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 10px var(--trip-sans); font-style: normal; color: #fff; background: var(--trip-muted); }
+.trip-crew span { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: 99px; background: var(--trip-surface); border: 1px solid var(--trip-line); text-decoration: none; font-size: 13px; }
+.trip-crew i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 10px var(--trip-sans); font-style: normal; color: var(--trip-paper); background: var(--trip-muted); }
 .trip-lead { position: relative; margin: 0 0 24px; cursor: zoom-in; border-radius: 6px; overflow: hidden; background: var(--trip-sand); }
 .trip-lead img { width: 100%; max-height: 78vh; object-fit: cover; transition: transform 1.2s ease; }
 .trip-lead:hover img { transform: scale(1.02); }
@@ -163,9 +218,9 @@
 .trip-media__play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
     background: rgb(0 0 0 / .55); color: #fff; font-size: 20px; padding-left: 4px; pointer-events: none; }
 .trip-videolinks { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.trip-videolinks a { display: inline-block; padding: 6px 12px; border-radius: 99px; background: #fff; border: 1px solid var(--trip-line); text-decoration: none; font-size: 14px; }
+.trip-videolinks a { display: inline-block; padding: 6px 12px; border-radius: 99px; background: var(--trip-surface); border: 1px solid var(--trip-line); text-decoration: none; font-size: 14px; }
 
-.trip-elevation { margin: 22px 0 6px; padding: 14px 16px 10px; background: #fff; border: 1px solid var(--trip-line); border-radius: 10px; }
+.trip-elevation { margin: 22px 0 6px; padding: 14px 16px 10px; background: var(--trip-surface); border: 1px solid var(--trip-line); border-radius: 10px; }
 .trip-elevation__head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--trip-muted); }
 .trip-elevation__head b { color: var(--trip-ink); }
 .trip-elevation svg { width: 100%; height: 110px; display: block; overflow: visible; }
@@ -197,7 +252,7 @@
 .trip-list__title { font: 700 clamp(44px, 7vw, 96px)/.95 var(--trip-serif); margin: 6px 0 26px; letter-spacing: -.02em; }
 .trip-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 36px; }
 .trip-filter__field { position: relative; }
-.trip-filter__field summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 99px; background: #fff;
+.trip-filter__field summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 99px; background: var(--trip-surface); color: var(--trip-ink);
     border: 1px solid var(--trip-line); font-size: 15px; cursor: pointer; user-select: none; transition: border-color .2s, background .2s; }
 .trip-filter__field summary::-webkit-details-marker { display: none; }
 .trip-filter__field summary::after { content: ""; width: 7px; height: 7px; margin: -3px 0 0 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; }
@@ -207,11 +262,11 @@
 .trip-filter__label { color: var(--trip-muted); }
 .trip-filter__value { font-weight: 600; }
 .trip-filter__panel { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; min-width: 260px; max-width: min(360px, 90vw); max-height: min(420px, 60vh); overflow: auto;
-    display: grid; gap: 2px; padding: 10px; border-radius: 14px; background: #fff; box-shadow: 0 12px 40px rgb(0 0 0 / .16); border: 1px solid var(--trip-line); }
+    display: grid; gap: 2px; padding: 10px; border-radius: 14px; background: var(--trip-surface); box-shadow: 0 12px 40px var(--trip-shadow); border: 1px solid var(--trip-line); }
 .trip-filter__option { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; font-size: 15px; cursor: pointer; }
 .trip-filter__option:hover { background: var(--trip-paper); }
 .trip-filter__option input { width: 18px; height: 18px; margin: 0; accent-color: var(--trip-accent); }
-.trip-filter__apply { position: sticky; bottom: -10px; margin: 6px -10px -10px; padding: 12px; border: 0; border-top: 1px solid var(--trip-line); background: #fff; color: var(--trip-accent); font: 600 15px var(--trip-sans); cursor: pointer; }
+.trip-filter__apply { position: sticky; bottom: -10px; margin: 6px -10px -10px; padding: 12px; border: 0; border-top: 1px solid var(--trip-line); background: var(--trip-surface); color: var(--trip-accent); font: 600 15px var(--trip-sans); cursor: pointer; }
 @media (max-width: 600px) {
     .trip-filter__field { position: static; }
     .trip-filter { position: relative; }
@@ -227,9 +282,9 @@
 .trip-card__media { position: relative; display: block; aspect-ratio: 3 / 2; border-radius: 10px; overflow: hidden; background: #3a3029; }
 .trip-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
 .trip-card:hover .trip-card__media img { transform: scale(1.04); }
-.trip-card__badge { position: absolute; top: 12px; left: 12px; padding: 3px 10px; border-radius: 99px; background: rgb(255 255 255 / .92); color: var(--trip-ink); font-size: 12px; font-weight: 600; }
-.trip-card__badge.is-live { background: var(--trip-accent); color: #fff; }
-.trip-card__badge.is-live::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #fff; animation: trip-blink 1.6s ease-in-out infinite; vertical-align: 1px; }
+.trip-card__badge { position: absolute; top: 12px; left: 12px; padding: 3px 10px; border-radius: 99px; background: rgb(255 255 255 / .92); color: #231d18; font-size: 12px; font-weight: 600; }  /* auf dem Foto: immer hell */
+.trip-card__badge.is-live { background: var(--trip-accent); color: var(--trip-on-accent); }
+.trip-card__badge.is-live::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; animation: trip-blink 1.6s ease-in-out infinite; vertical-align: 1px; }
 @keyframes trip-blink { 50% { opacity: .3; } }
 .trip-card__body { display: grid; gap: 4px; padding: 14px 2px 0; }
 .trip-card__body small { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--trip-muted); }
@@ -263,50 +318,62 @@
 }
 
 /* ---------- Variante „Noir“: Schwarz und Signalrot, Didot/Bodoni ----------
-   Einschalten: im Modul unter Experten-Einstellungen die CSS-Klasse „noir“ eintragen. */
+   Einschalten: im Modul unter Experten-Einstellungen die CSS-Klasse „noir“ eintragen.
+   Tags: Weiß und Tinte mit Signalrot; nachts: Schwarz und Signalrot. */
 .trip.noir, .trip-list.noir {
-    --trip-paper: #0b0b0b;
-    --trip-sand: #161616;
-    --trip-line: #2b2b2b;
-    --trip-ink: #f5f1ec;
-    --trip-muted: #b3aca5;      /* 8,8:1 auf Schwarz (AAA) */
-    --trip-accent-text: #ff6b73; /* Rot für kleine Schrift: 7,1:1 auf Schwarz (AAA) */
-    --trip-accent: #ff2a3d;
-    --trip-accent-soft: #4a0f16;
+    --trip-paper: #fbfbfa;
+    --trip-sand: #f0efed;
+    --trip-line: #dedbd7;
+    --trip-ink: #0b0b0b;
+    --trip-muted: #4d4843;      /* 8,9:1 auf Weiß (AAA) */
+    --trip-accent-text: #a80d20; /* Rot für kleine Schrift: 7,6:1 auf Weiß (AAA) */
+    --trip-accent: #d0102a;     /* Weiß darauf 5,5:1 – nur große Schrift */
+    --trip-accent-soft: #fbe3e6;
+    --trip-on-accent: #fff;
+    --trip-surface: #fff;
+    --trip-pin: #8a847e; --trip-tick: #cfcac4; --trip-route: #9a948e;
     --trip-serif: Didot, "Bodoni 72", "Bodoni MT", "Playfair Display", "Iowan Old Style", Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+    :where(:root:not([data-trip-theme="light"])) .noir:is(.trip, .trip-list) {
+        --trip-paper: #0b0b0b; --trip-sand: #161616; --trip-line: #2b2b2b; --trip-ink: #f5f1ec;
+        --trip-muted: #b3aca5;      /* 8,8:1 auf Schwarz (AAA) */
+        --trip-accent-text: #ff6b73; /* 7,1:1 auf Schwarz (AAA) */
+        --trip-accent: #ff2a3d; --trip-accent-soft: #4a0f16; --trip-on-accent: #0b0b0b; --trip-surface: #161616;
+        --trip-pin: #555; --trip-tick: #333; --trip-route: #777;
+    }
+}
+:where(:root[data-trip-theme="dark"]) .noir:is(.trip, .trip-list) {
+    --trip-paper: #0b0b0b; --trip-sand: #161616; --trip-line: #2b2b2b; --trip-ink: #f5f1ec;
+    --trip-muted: #b3aca5;
+    --trip-accent-text: #ff6b73;
+    --trip-accent: #ff2a3d; --trip-accent-soft: #4a0f16; --trip-on-accent: #0b0b0b; --trip-surface: #161616;
+    --trip-pin: #555; --trip-tick: #333; --trip-route: #777;
 }
 .noir .trip-hero__title, .noir .trip-list__title { font-weight: 400; font-style: italic; letter-spacing: -.03em; }
 .noir .trip-point__title, .noir .trip-card__title, .noir .trip-intro h2 { font-weight: 400; letter-spacing: -.01em; }
 .noir .trip-hero::before { background: linear-gradient(180deg, rgb(0 0 0 / .35), rgb(0 0 0 / 0) 35%, rgb(11 11 11 / .95)); }
-.noir .trip-bar, .noir .trip-day__head { background: rgb(11 11 11 / .88); }
-.noir .trip-now, .noir .trip-timeline { background: rgb(11 11 11 / .9); color: var(--trip-ink); box-shadow: 0 8px 30px rgb(0 0 0 / .5); }
-.noir .trip-now__step button, .noir .trip-crew span, .noir .trip-videolinks a, .noir .trip-elevation,
+.noir .trip-now, .noir .trip-timeline { color: var(--trip-ink); }
+.noir .trip-now__step button, .noir .trip-crew a, .noir .trip-videolinks a, .noir .trip-elevation,
 .noir .trip-filter__field summary, .noir .trip-filter__panel, .noir .trip-filter__apply { background: var(--trip-sand); color: var(--trip-ink); border-color: var(--trip-line); }
-.noir .trip-filter__option:hover { background: #222; }
-.noir .trip-tag { background: #222; color: var(--trip-ink); }
-.noir .trip-tag--differs, .noir .trip-filter__field.is-set summary { background: var(--trip-accent); color: #fff; border-color: var(--trip-accent); }
-.noir .trip-filter__field.is-set .trip-filter__label { color: rgb(255 255 255 / .75); }
-.noir .trip-marker { background: #111; color: #ddd; border-color: #555; }
+.noir .trip-filter__option:hover { background: var(--trip-line); }
+.noir .trip-tag { background: var(--trip-line); color: var(--trip-ink); }
 .noir .trip-day__head b, .noir .trip-year__head b, .noir .trip-now__day { font-style: italic; font-weight: 400; }
 .noir .trip-card__badge { background: #fff; color: #000; }
-/* Noir – Kontrast nach WCAG 2.2 AA: Weiß auf #ff2a3d erreicht nur 3,7:1 (zu wenig für normalen Text),
-   Schwarz auf #ff2a3d 5,3:1. Daher auf roten Flächen dunkle Schrift. Rot auf Schwarz: 5,3:1. */
-.noir .trip-tag--differs, .noir .trip-filter__field.is-set summary, .noir .trip-filter__field.is-set .trip-filter__label,
-.noir .trip-card__badge.is-live, .noir .trip-point__num, .noir .trip-marker.active, .noir .trip-start { color: #0b0b0b; }
-.noir .trip-card__badge.is-live::before { background: #0b0b0b; }
-.noir .trip-crew i { color: #0b0b0b; }
+.noir .trip-crew i { color: var(--trip-paper); }
 
 /* Kontrast nach WCAG 2.2 AAA (normaler Text ≥ 7:1, große Schrift ≥ 4,5:1).
-   Signalrot #ff2a3d erreicht mit keiner Schriftfarbe 7:1 (Schwarz 5,3, Weiß 3,7) –
-   rote Flächen mit kleiner Schrift werden daher zu roten Umrandungen mit heller Schrift. */
+   Signalrot erreicht mit keiner Schriftfarbe 7:1 – rote Flächen mit kleiner Schrift werden
+   daher zu roten Umrandungen mit Schrift in Tinte; rote Schrift nutzt --trip-accent-text. */
 .noir .trip-filter__reset, .noir .trip-filter__apply, .noir .trip-intro li a:hover, .noir .trip-now__day,
 .noir .trip-card:hover .trip-card__title { color: var(--trip-accent-text); }
 .noir .trip-tag--differs, .noir .trip-filter__field.is-set summary, .noir .trip-card__badge.is-live,
 .noir .trip-point__num, .noir .trip-marker.active {
-    background: #0b0b0b; color: var(--trip-ink); border: 2px solid var(--trip-accent); }
+    background: var(--trip-paper); color: var(--trip-ink); border: 2px solid var(--trip-accent); }
 .noir .trip-filter__field.is-set .trip-filter__label { color: var(--trip-muted); }
 .noir .trip-card__badge.is-live::before { background: var(--trip-accent); }
-.noir .trip-start { color: #0b0b0b; font-size: 19px; font-weight: 700; } /* große Schrift: 5,3:1 ≥ 4,5 */
+.noir .trip-start { color: var(--trip-on-accent); font-size: 19px; font-weight: 700; } /* große Schrift: ≥ 4,5:1 */
+.noir .trip-theme button[aria-pressed="true"] { background: var(--trip-ink); color: var(--trip-paper); }
 
 /* ---------- Ruhiges Scrollen (gegen Flackern) ----------
    backdrop-filter auf angepinnten Leisten wird beim Scrollen ständig neu gezeichnet (v. a. Safari),
@@ -318,5 +385,3 @@
 .trip.is-scrolling .trip-lead img, .trip.is-scrolling .trip-gallery__item img { transition: none; transform: none; }
 .trip.is-scrolling [data-trip-media] { pointer-events: none; }
 @media (hover: none) { .trip-lead:hover img, .trip-gallery__item:hover img { transform: none; } }
-.noir .trip-bar, .noir .trip-day__head { background: var(--trip-paper); }
-.noir .trip-now, .noir .trip-timeline { background: color-mix(in srgb, var(--trip-paper) 96%, transparent); }

@@ -3,13 +3,17 @@
 
 {#
   Reiseliste. Filter über ?land=, ?art=, ?mit= (funktioniert ohne JavaScript).
-  Überschreibbar im Template Studio, einzeln über die Blöcke trip_list_head, trip_filter, trip_year, trip_card.
+  Überschreibbar im Template Studio, einzeln über die Blöcke trip_theme_switch, trip_list_head, trip_filter, trip_year, trip_card.
 #}
 
 {% block attributes %}{{ attributes.addClass('trip-list') }}{% endblock %}
 
 {% block content %}
     {% if base_css %}{% add 'reisetagebuch_css' to head %}<link rel="stylesheet" href="{{ asset('frontend.css', 'reisetagebuch') }}?v={{ asset_version }}">{% endadd %}{% endif %}
+
+    {% block trip_theme_switch %}
+        {% if theme_switch %}{% include '@Contao/component/_trip_theme_switch.html.twig' %}{% endif %}
+    {% endblock %}
 
     {% block trip_list_head %}
         <header class="trip-list__head">

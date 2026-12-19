@@ -3,7 +3,7 @@
 
 {#
   Reise „Mitreisen“. Überschreibbar im Template Studio; einzelne Teile über die Blöcke
-  (trip_hero, trip_map, trip_intro, trip_day, trip_neighbours, trip_lightbox) oder
+  (trip_theme_switch, trip_hero, trip_map, trip_intro, trip_day, trip_neighbours, trip_lightbox) oder
   das Teil-Template @Contao/component/_trip_point.html.twig.
   Das JavaScript liest nur data-Attribute (data-trip, data-trip-point, data-trip-media …).
 #}
@@ -11,6 +11,7 @@
 {% block attributes %}{{ attributes.addClass('trip').set('data-trip', {
     points: trip.mapData,
     style: map_style,
+    styleDark: map_style_dark,
     relief: map_relief,
     title: trip.title,
 }|json_encode) }}{% endblock %}
@@ -21,6 +22,10 @@
         {% if base_css %}{% add 'reisetagebuch_css' to head %}<link rel="stylesheet" href="{{ asset('frontend.css', 'reisetagebuch') }}?v={{ asset_version }}">{% endadd %}{% endif %}
         {% add 'reisetagebuch_maplibre_js' to body %}<script src="{{ asset('vendor/maplibre-gl-5.24.2/maplibre-gl.js', 'reisetagebuch') }}"></script>{% endadd %}
         {% add 'reisetagebuch_js' to body %}<script src="{{ asset('frontend.js', 'reisetagebuch') }}?v={{ asset_version }}"></script>{% endadd %}
+    {% endblock %}
+
+    {% block trip_theme_switch %}
+        {% if theme_switch %}{% include '@Contao/component/_trip_theme_switch.html.twig' %}{% endif %}
     {% endblock %}
 
     {% block trip_bar %}

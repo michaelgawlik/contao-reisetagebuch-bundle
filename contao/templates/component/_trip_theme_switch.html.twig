@@ -1,0 +1,41 @@
+{% trans_default_domain 'contao_default' %}
+{#
+  Tag-/Nachtmodus: Hell / Dunkel / wie das Gerät. Die Wahl steht in localStorage („trip-theme“)
+  und als data-trip-theme="light|dark" am <html>-Element; ohne Wahl gilt prefers-color-scheme.
+  Eigenes Markup ist möglich: das Skript braucht nur [data-trip-theme-switch] und [data-trip-theme-set].
+#}
+{# Im <head>, damit die Wahl vor dem ersten Zeichnen gilt (kein Aufblitzen) #}
+{% add 'reisetagebuch_theme_head' to head %}<script>try{var t=localStorage.getItem('trip-theme');if(t==='light'||t==='dark')document.documentElement.dataset.tripTheme=t}catch(e){}</script>{% endadd %}
+
+<div class="trip-theme" role="group" aria-label="{{ 'MSC.trip_theme'|trans }}" data-trip-theme-switch hidden>
+    {% for mode, icon in {
+        light: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+        dark: '<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/>',
+        system: '<rect x="3" y="4.5" width="18" height="12" rx="1.8"/><path d="M8.5 20h7M12 16.5V20"/>',
+    } %}
+        <button type="button" data-trip-theme-set="{{ mode }}" aria-pressed="false" title="{{ ('MSC.trip_theme_' ~ mode)|trans }}">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{{ icon|raw }}</svg>
+            <span class="trip-theme__label">{{ ('MSC.trip_theme_' ~ mode)|trans }}</span>
+        </button>
+    {% endfor %}
+</div>
+
+{% add 'reisetagebuch_theme_js' to body %}<script>
+    (() => {
+        const html = document.documentElement, key = 'trip-theme';
+        const sync = () => {
+            const mode = html.dataset.tripTheme || 'system';
+            document.querySelectorAll('[data-trip-theme-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tripThemeSet === mode)));
+        };
+        document.querySelectorAll('[data-trip-theme-switch]').forEach((g) => { g.hidden = false; });
+        document.addEventListener('click', (e) => {
+            const mode = e.target.closest('[data-trip-theme-set]')?.dataset.tripThemeSet;
+            if (!mode) return;
+            try { mode === 'system' ? localStorage.removeItem(key) : localStorage.setItem(key, mode); } catch (err) {}
+            if (mode === 'system') delete html.dataset.tripTheme; else html.dataset.tripTheme = mode;
+            sync();
+            html.dispatchEvent(new CustomEvent('trip:theme', { detail: { mode } }));
+        });
+        sync();
+    })();
+</script>{% endadd %}

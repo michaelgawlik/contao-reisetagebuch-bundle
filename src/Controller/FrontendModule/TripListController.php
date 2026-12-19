@@ -59,6 +59,7 @@ class TripListController extends AbstractFrontendModuleController
         $template->set('filter_options', $this->presenter->filterOptions($locale));
         $template->set('base_url', strtok($request->getRequestUri(), '?'));
         $template->set('base_css', (bool) $model->tripBaseCss);
+        $template->set('theme_switch', (bool) $model->tripThemeSwitch);
         // Versionsnummer gegen veraltete Dateien im Browser-Cache nach Updates
         $template->set('asset_version', (string) max(@filemtime(__DIR__.'/../../../public/frontend.css'), @filemtime(__DIR__.'/../../../public/frontend.js')));
 

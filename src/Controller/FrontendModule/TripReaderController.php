@@ -60,8 +60,10 @@ class TripReaderController extends AbstractFrontendModuleController
         $template->set('trip_url', $this->generateContentUrl($page, ['parameters' => '/'.$trip['alias']]));
         $template->set('overview_url', $overview ? $this->generateContentUrl($overview) : null);
         $template->set('map_style', $model->tripMapStyle ?: 'https://tiles.openfreemap.org/styles/positron');
+        $template->set('map_style_dark', $model->tripMapStyleDark ?: 'https://tiles.openfreemap.org/styles/dark');
         $template->set('map_relief', (bool) $model->tripRelief);
         $template->set('base_css', (bool) $model->tripBaseCss);
+        $template->set('theme_switch', (bool) $model->tripThemeSwitch);
         // Versionsnummer gegen veraltete Dateien im Browser-Cache nach Updates
         $template->set('asset_version', (string) max(@filemtime(__DIR__.'/../../../public/frontend.css'), @filemtime(__DIR__.'/../../../public/frontend.js')));
 

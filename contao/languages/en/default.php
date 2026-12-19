@@ -35,3 +35,7 @@ $GLOBALS['TL_LANG']['MSC']['trip_planned'] = 'planned';
 $GLOBALS['TL_LANG']['MSC']['trip_none'] = 'No trips found.';
 $GLOBALS['TL_LANG']['MSC']['trip_trips'] = 'trips';
 $GLOBALS['TL_LANG']['MSC']['trip_countries'] = 'countries';
+$GLOBALS['TL_LANG']['MSC']['trip_theme'] = 'Colour scheme';
+$GLOBALS['TL_LANG']['MSC']['trip_theme_light'] = 'Light';
+$GLOBALS['TL_LANG']['MSC']['trip_theme_dark'] = 'Dark';
+$GLOBALS['TL_LANG']['MSC']['trip_theme_system'] = 'Like the device';
