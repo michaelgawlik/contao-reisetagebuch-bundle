@@ -1,49 +1,87 @@
 {% extends '@Contao/frontend_module/_base.html.twig' %}
 {% trans_default_domain 'contao_default' %}
 
-{# Reiseliste. Filter über ?land=, ?art=, ?mit= – überschreibbar im Template Studio. #}
+{#
+  Reiseliste. Filter über ?land=, ?art=, ?mit= (funktioniert ohne JavaScript).
+  Überschreibbar im Template Studio, einzeln über die Blöcke trip_list_head, trip_filter, trip_year, trip_card.
+#}
 
 {% block attributes %}{{ attributes.addClass('trip-list') }}{% endblock %}
 
 {% block content %}
     {% if base_css %}{% add 'reisetagebuch_css' to head %}<link rel="stylesheet" href="{{ asset('frontend.css', 'reisetagebuch') }}?v={{ asset_version }}">{% endadd %}{% endif %}
 
+    {% block trip_list_head %}
+        <header class="trip-list__head">
+            <div class="trip-list__kicker">{{ trips|length }} {{ 'MSC.trip_trips'|trans }} · {{ filter_options.land|length }} {{ 'MSC.trip_countries'|trans }}</div>
+            {% if not headline.text %}<h1 class="trip-list__title">{{ 'MSC.trip_overview'|trans }}</h1>{% endif %}
+        </header>
+    {% endblock %}
+
     {% block trip_filter %}
-        <form class="trip-filter" method="get" action="{{ base_url }}">
+        {# Jeder Filter: aufklappbare Pille mit Häkchen (Mehrfachauswahl, ohne JavaScript nutzbar) #}
+        <form class="trip-filter" method="get" action="{{ base_url }}" data-trip-filter>
             {% for key, options in filter_options %}
                 {% if options %}
-                    <label>
-                        <span>{{ ('MSC.trip_filter_' ~ key)|trans }}</span>
-                        <select name="{{ key }}" onchange="this.form.submit()">
-                            <option value="">{{ 'MSC.trip_filter_all'|trans }}</option>
-                            {% for value, label in options %}<option value="{{ value }}"{{ filter[key]|default == value ? ' selected' }}>{{ label }}</option>{% endfor %}
-                        </select>
-                    </label>
+                    {% set chosen = filter[key]|default([]) %}
+                    <details class="trip-filter__field{{ chosen ? ' is-set' }}">
+                        <summary>
+                            <span class="trip-filter__label">{{ ('MSC.trip_filter_' ~ key)|trans }}</span>
+                            <span class="trip-filter__value">{% if chosen|length == 1 %}{{ options[chosen|first]|default(chosen|first) }}{% elseif chosen %}{{ chosen|length }}{% else %}{{ 'MSC.trip_filter_all'|trans }}{% endif %}</span>
+                        </summary>
+                        <div class="trip-filter__panel">
+                            {% for value, label in options %}
+                                <label class="trip-filter__option"><input type="checkbox" name="{{ key }}[]" value="{{ value }}"{{ value in chosen ? ' checked' }}> {{ label }}</label>
+                            {% endfor %}
+                            <button type="submit" class="trip-filter__apply">{{ 'MSC.trip_filter_apply'|trans }}</button>
+                        </div>
+                    </details>
                 {% endif %}
             {% endfor %}
-            <noscript><button type="submit">{{ 'MSC.trip_filter_apply'|trans }}</button></noscript>
-            {% if filter %}<a class="trip-filter__reset" href="{{ base_url }}">{{ 'MSC.trip_filter_reset'|trans }}</a>{% endif %}
+            {% if filter %}<a class="trip-filter__reset" href="{{ base_url }}">× {{ 'MSC.trip_filter_reset'|trans }}</a>{% endif %}
         </form>
+        {% add 'reisetagebuch_filter_js' to body %}<script>
+            // Nur eine Filter-Pille offen; Klick außerhalb schließt
+            document.addEventListener('click', (e) => document.querySelectorAll('[data-trip-filter] details[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
+            document.querySelectorAll('[data-trip-filter] details').forEach((d) => d.addEventListener('toggle', () => { if (d.open) document.querySelectorAll('[data-trip-filter] details[open]').forEach((o) => { if (o !== d) o.open = false; }); }));
+        </script>{% endadd %}
     {% endblock %}
 
     {% block trip_items %}
         {% if trips %}
-            <div class="trip-cards">
-                {% for trip in trips %}
-                    {% block trip_card %}
-                        <a class="trip-card" href="{{ trip.href }}">
-                            {% if trip.hero %}<img src="{{ trip.hero.src }}" srcset="{{ trip.hero.srcset }}" width="{{ trip.hero.width }}" height="{{ trip.hero.height }}" alt="" loading="lazy">{% endif %}
-                            <span class="trip-card__body">
-                                <small>{{ trip.monthYear }}{% if trip.status == 'travelling' %} · {{ 'MSC.trip_travelling'|trans }}{% elseif trip.status == 'planned' %} · {{ 'MSC.trip_planned'|trans }}{% endif %}</small>
-                                <b>{{ trip.title }}</b>
-                                <span class="trip-card__chips">{% for c in trip.countries %}{{ c.flag }} {{ c.name }}{{ not loop.last ? ', ' }}{% endfor %}</span>
-                            </span>
-                        </a>
-                    {% endblock %}
-                {% endfor %}
-            </div>
+            {% for year, group in years %}
+                {% block trip_year %}
+                    <section class="trip-year">
+                        <h2 class="trip-year__head"><b>{{ year ?: 'MSC.trip_planned'|trans|capitalize }}</b><span>{{ group|length }} {{ 'MSC.trip_trips'|trans }}</span></h2>
+                        <div class="trip-cards">
+                            {% for trip in group %}
+                                {% block trip_card %}
+                                    <a class="trip-card trip-card--{{ trip.status }}" href="{{ trip.href }}">
+                                        <span class="trip-card__media">
+                                            {% if trip.hero %}<img src="{{ trip.hero.src }}" srcset="{{ trip.hero.srcset }}" width="{{ trip.hero.width }}" height="{{ trip.hero.height }}" alt="" loading="lazy">{% endif %}
+                                            {% if trip.status == 'travelling' %}<span class="trip-card__badge is-live">{{ 'MSC.trip_travelling'|trans }}</span>
+                                            {% elseif trip.status == 'planned' %}<span class="trip-card__badge">{{ 'MSC.trip_planned'|trans }}</span>{% endif %}
+                                        </span>
+                                        <span class="trip-card__body">
+                                            <small>{{ trip.monthYear }}</small>
+                                            <b class="trip-card__title">{{ trip.title }}</b>
+                                            {% if trip.countries %}<span class="trip-card__countries">{% for c in trip.countries %}{{ c.flag }} {{ c.name }}{{ not loop.last ? ' · ' }}{% endfor %}</span>{% endif %}
+                                            {% if trip.teaser %}<span class="trip-card__teaser">{{ trip.teaser }}</span>{% endif %}
+                                            <span class="trip-card__facts">
+                                                {% if trip.dayCount %}<span><b>{{ trip.dayCount }}</b> {{ 'MSC.trip_days'|trans }}</span>{% endif %}
+                                                {% if trip.pointCount %}<span><b>{{ trip.pointCount }}</b> {{ 'MSC.trip_points'|trans }}</span>{% endif %}
+                                                {% for t in trip.types %}<span class="trip-tag">{{ t.title }}</span>{% endfor %}
+                                            </span>
+                                        </span>
+                                    </a>
+                                {% endblock %}
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endblock %}
+            {% endfor %}
         {% else %}
-            <p class="trip-empty">{{ 'MSC.trip_none'|trans }}</p>
+            <p class="trip-empty">{{ 'MSC.trip_none'|trans }}{% if filter %} <a href="{{ base_url }}">{{ 'MSC.trip_filter_reset'|trans }}</a>{% endif %}</p>
         {% endif %}
     {% endblock %}
 {% endblock %}

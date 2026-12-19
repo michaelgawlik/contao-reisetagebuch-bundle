@@ -33,3 +33,5 @@ $GLOBALS['TL_LANG']['MSC']['trip_filter_reset'] = 'Filter zurücksetzen';
 $GLOBALS['TL_LANG']['MSC']['trip_travelling'] = 'unterwegs';
 $GLOBALS['TL_LANG']['MSC']['trip_planned'] = 'geplant';
 $GLOBALS['TL_LANG']['MSC']['trip_none'] = 'Keine Reisen gefunden.';
+$GLOBALS['TL_LANG']['MSC']['trip_trips'] = 'Reisen';
+$GLOBALS['TL_LANG']['MSC']['trip_countries'] = 'Länder';

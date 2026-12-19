@@ -27,11 +27,17 @@ class TripListController extends AbstractFrontendModuleController
     protected function getResponse(FragmentTemplate $template, ModuleModel $model, Request $request): Response
     {
         $locale = $request->getLocale();
-        $filter = array_filter([
-            'land' => (string) $request->query->get('land', ''),
-            'art' => (string) $request->query->get('art', ''),
-            'mit' => (string) $request->query->get('mit', ''),
-        ]);
+        // Mehrfachauswahl: ?land[]=de&land[]=fr (einzelner Wert ?land=de geht auch, z. B. aus der Reiseseite)
+        $filter = [];
+
+        foreach (['land', 'art', 'mit'] as $key) {
+            $all = $request->query->all();
+            $values = array_values(array_filter(array_map('strval', (array) ($all[$key] ?? [])), static fn ($v) => '' !== $v && preg_match('/^[\w-]+$/', $v)));
+
+            if ($values) {
+                $filter[$key] = $values;
+            }
+        }
 
         $reader = $model->jumpTo ? PageModel::findById($model->jumpTo) : $this->getPageModel();
         $trips = $this->presenter->trips($filter, StringUtil::deserialize($model->imgSize, true), $locale);
@@ -40,7 +46,15 @@ class TripListController extends AbstractFrontendModuleController
             $trip['href'] = $reader ? $this->generateContentUrl($reader, ['parameters' => '/'.$trip['alias']]) : null;
         }
 
+        unset($trip);
+        $years = [];
+
+        foreach ($trips as $trip) {
+            $years[$trip['year'] ?: ''][] = $trip;
+        }
+
         $template->set('trips', $trips);
+        $template->set('years', $years);
         $template->set('filter', $filter);
         $template->set('filter_options', $this->presenter->filterOptions($locale));
         $template->set('base_url', strtok($request->getRequestUri(), '?'));

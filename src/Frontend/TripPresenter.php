@@ -44,16 +44,18 @@ class TripPresenter
     /**
      * Alle veröffentlichten Reisen, neueste zuerst, optional gefiltert.
      *
-     * @param array{land?: string, art?: string, mit?: string} $filter
+     * Innerhalb eines Filters gilt „oder“, zwischen den Filtern „und“.
+     *
+     * @param array{land?: list<string>, art?: list<string>, mit?: list<string>} $filter
      *
      * @return list<array<string, mixed>>
      */
     public function trips(array $filter, mixed $imageSize, string $locale): array
     {
         $rows = $this->connection->fetchAllAssociative("SELECT * FROM tl_trip WHERE published = 1 ORDER BY startDate = 0 DESC, startDate DESC, id DESC");
-        $type = $this->typeByAlias($filter['art'] ?? '');
-        $companion = $this->companionByAlias($filter['mit'] ?? '');
-        $land = strtoupper($filter['land'] ?? '');
+        $land = array_map('strtoupper', $filter['land'] ?? []);
+        $typeIds = array_map(fn ($a) => (int) ($this->typeByAlias($a)['id'] ?? 0), $filter['art'] ?? []);
+        $companionIds = array_map(fn ($a) => (int) ($this->companionByAlias($a)['id'] ?? 0), $filter['mit'] ?? []);
         $trips = [];
 
         foreach ($rows as $row) {
@@ -61,15 +63,15 @@ class TripPresenter
             $types = array_map('intval', StringUtil::deserialize($row['filterTypes'], true));
             $people = array_map('intval', StringUtil::deserialize($row['filterCompanions'], true));
 
-            if ('' !== $land && !\in_array($land, $countries, true)) {
+            if ($land && !array_intersect($land, $countries)) {
                 continue;
             }
 
-            if (($filter['art'] ?? '') !== '' && (!$type || !\in_array((int) $type['id'], $types, true))) {
+            if ($typeIds && !array_intersect($typeIds, $types)) {
                 continue;
             }
 
-            if (($filter['mit'] ?? '') !== '' && (!$companion || !\in_array((int) $companion['id'], $people, true))) {
+            if ($companionIds && !array_intersect($companionIds, $people)) {
                 continue;
             }
 
@@ -97,13 +99,13 @@ class TripPresenter
 
             foreach (StringUtil::deserialize($row['filterTypes'], true) as $id) {
                 if ($t = $this->type((int) $id)) {
-                    $art[$t['alias']] = $t['title'];
+                    $art[$t['alias']] = self::text($t['title']);
                 }
             }
 
             foreach (StringUtil::deserialize($row['filterCompanions'], true) as $id) {
                 if ($c = $this->companion((int) $id)) {
-                    $mit[$c['alias']] = $c['name'];
+                    $mit[$c['alias']] = self::text($c['name']);
                 }
             }
         }
@@ -161,13 +163,13 @@ class TripPresenter
                 'num' => $i + 1,
                 'id' => (int) $p['id'],
                 'alias' => $p['alias'] ?: 'punkt-'.$p['id'],
-                'title' => $p['title'],
+                'title' => self::text($p['title']),
                 'date' => (int) $p['date'],
                 'iso' => date('c', (int) $p['date']),
                 'day' => (int) round(($this->dayStart((int) $p['date']) - $start) / 86400) + 1,
                 'dayKey' => date('Y-m-d', (int) $p['date']),
                 'time' => date('H:i', (int) $p['date']),
-                'place' => $p['place'],
+                'place' => self::text($p['place']),
                 'lat' => (float) $p['lat'],
                 'lng' => (float) $p['lng'],
                 'country' => $p['country'],
@@ -237,15 +239,19 @@ class TripPresenter
     {
         $names = $this->countries->getCountries($locale);
         $hero = $row['heroImage'] ?: $this->firstImageOfTrip((int) $row['id']);
+        $span = $this->connection->fetchAssociative('SELECT COUNT(*) n, MIN(date) a, MAX(date) b FROM tl_trip_point WHERE pid = ? AND published = 1', [$row['id']]);
 
         return [
             'id' => (int) $row['id'],
             'alias' => $row['alias'] ?: (string) $row['id'],
-            'title' => $row['title'],
-            'teaser' => $row['teaser'],
+            'title' => self::text($row['title']),
+            'teaser' => self::text($row['teaser']),
             'status' => $row['status'],
             'startDate' => (int) $row['startDate'],
             'monthYear' => $row['startDate'] ? $this->format((int) $row['startDate'], 'MMMM y', $locale) : '',
+            'year' => $row['startDate'] ? date('Y', (int) $row['startDate']) : '',
+            'pointCount' => (int) $span['n'],
+            'dayCount' => $span['n'] ? (int) round(($this->dayStart((int) $span['b']) - $this->dayStart((int) $span['a'])) / 86400) + 1 : 0,
             'hero' => $hero ? $this->image($hero, $imageSize) : null,
             'countries' => array_map(static fn ($cc) => ['code' => strtolower((string) $cc), 'name' => $names[$cc] ?? $cc, 'flag' => self::flag((string) $cc)], StringUtil::deserialize($row['countries'], true)),
             'types' => $this->typeList(StringUtil::deserialize($row['filterTypes'], true)),
@@ -390,12 +396,22 @@ class TripPresenter
 
     private function type(int $id): array|null
     {
-        return $this->types[$id] ??= ($this->connection->fetchAssociative('SELECT id, title, alias FROM tl_trip_type WHERE id = ?', [$id]) ?: null) ?? [];
+        if (!isset($this->types[$id])) {
+            $row = $this->connection->fetchAssociative('SELECT id, title, alias FROM tl_trip_type WHERE id = ?', [$id]) ?: [];
+            $this->types[$id] = $row ? ['title' => self::text($row['title'])] + $row : [];
+        }
+
+        return $this->types[$id];
     }
 
     private function companion(int $id): array|null
     {
-        return $this->companions[$id] ??= ($this->connection->fetchAssociative('SELECT id, name, alias, profileUrl FROM tl_trip_companion WHERE id = ?', [$id]) ?: null) ?? [];
+        if (!isset($this->companions[$id])) {
+            $row = $this->connection->fetchAssociative('SELECT id, name, alias, profileUrl FROM tl_trip_companion WHERE id = ?', [$id]) ?: [];
+            $this->companions[$id] = $row ? ['name' => self::text($row['name'])] + $row : [];
+        }
+
+        return $this->companions[$id];
     }
 
     private function typeByAlias(string $alias): array|null
@@ -406,6 +422,12 @@ class TripPresenter
     private function companionByAlias(string $alias): array|null
     {
         return '' === $alias ? null : ($this->connection->fetchAssociative('SELECT id, name, alias FROM tl_trip_companion WHERE alias = ?', [$alias]) ?: null);
+    }
+
+    /** Contao speichert Eingaben mit HTML-Entities; Twig maskiert selbst. */
+    public static function text(mixed $value): string
+    {
+        return html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     public static function flag(string $cc): string
