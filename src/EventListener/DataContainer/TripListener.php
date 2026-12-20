@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MichaelGawlik\ReisetagebuchBundle\EventListener\DataContainer;
 
+use Contao\CoreBundle\DataContainer\DataContainerOperation;
 use Contao\CoreBundle\DataContainer\RecordLabel;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsCallback;
 use Contao\CoreBundle\Intl\Countries;
@@ -12,6 +13,7 @@ use Contao\Date;
 use Contao\StringUtil;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use MichaelGawlik\ReisetagebuchBundle\Backend\TripStatusAction;
 use MichaelGawlik\ReisetagebuchBundle\Trip\TripUpdater;
 
 /**
@@ -23,7 +25,26 @@ class TripListener
         private readonly TripUpdater $tripUpdater,
         private readonly Countries $countries,
         private readonly Connection $connection,
+        private readonly TripStatusAction $statusAction,
     ) {
+    }
+
+    /**
+     * Status-Punkt in der Liste: Farbe zeigt den Status, Klick schaltet zum nächsten.
+     */
+    #[AsCallback(table: 'tl_trip', target: 'list.operations.status.button')]
+    public function onStatusButton(DataContainerOperation $operation): void
+    {
+        $row = $operation->getRecord();
+        $status = $row['status'] ?? 'planned';
+        $next = TripStatusAction::CYCLE[$status] ?? 'planned';
+        $names = $GLOBALS['TL_LANG']['tl_trip']['statusOptions'] ?? [];
+        $title = \sprintf($GLOBALS['TL_LANG']['tl_trip']['statusSwitch'] ?? 'Status: %s – klicken für „%s“', $names[$status] ?? $status, $names[$next] ?? $next);
+
+        $operation['icon'] = 'bundles/reisetagebuch/icons/status-'.$status.'.svg';
+        $operation['label'] = $names[$status] ?? $status;
+        $operation['title'] = $title;
+        $operation->setUrl($this->statusAction->url((int) $row['id']));
     }
 
     #[AsCallback(table: 'tl_trip', target: 'config.onsubmit')]

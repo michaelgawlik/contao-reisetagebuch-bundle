@@ -41,6 +41,12 @@ $GLOBALS['TL_DCA']['tl_trip'] = [
             'format' => '%s',
         ],
         'operations' => [
+            // Status als Punkt: geplant · unterwegs · beendet – Klick schaltet weiter (wie das Auge bei „sichtbar“)
+            'status' => [
+                'href' => 'key=status',
+                'icon' => 'bundles/reisetagebuch/icons/status-planned.svg',
+                'primary' => true,
+            ],
             'edit',
             'children',
             'copy',

@@ -23,3 +23,4 @@ $GLOBALS['TL_LANG']['tl_trip']['published'] = ['Publish trip', 'Show the trip on
 $GLOBALS['TL_LANG']['tl_trip']['companion_legend'] = 'Who was there?';
 $GLOBALS['TL_LANG']['tl_trip']['companions'] = ['Companions of the trip', 'Who was there for the whole trip. Single stops may have their own companions. Create new ones via the pencil icon or under Travel journal › Companions.'];
 $GLOBALS['TL_LANG']['tl_trip']['filterCompanions'] = ['Companions for filtering', 'Companions of the trip plus those of its published stops.'];
+$GLOBALS['TL_LANG']['tl_trip']['statusSwitch'] = 'Status: %s – click for “%s”';
