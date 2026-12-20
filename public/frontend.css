@@ -72,7 +72,7 @@
 .trip .maplibregl-ctrl-group { background: var(--trip-surface); box-shadow: 0 0 0 .0625rem var(--trip-line); }
 .trip .maplibregl-ctrl-group button + button { border-top-color: var(--trip-line); }
 .trip .maplibregl-ctrl-icon { filter: invert(var(--trip-dark)); }
-.trip .maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--trip-surface) 85%, transparent); color: var(--trip-muted); }
+.trip .maplibregl-ctrl.maplibregl-ctrl-attrib, .trip .maplibregl-ctrl-attrib.maplibregl-compact-show { background: color-mix(in srgb, var(--trip-surface) 85%, transparent); color: var(--trip-muted); }
 .trip .maplibregl-ctrl-attrib a { color: inherit; }
 .trip .maplibregl-ctrl-attrib-button { filter: invert(var(--trip-dark)); }
 .trip .maplibregl-popup-content { background: var(--trip-surface); color: var(--trip-ink); }
@@ -97,7 +97,8 @@
 
 /* ---------- Kopf ---------- */
 .trip-hero {
-    position: relative; min-height: 100svh; color: #fff; overflow: hidden; display: grid; align-items: end;
+    /* genau eine Bildschirmhöhe; svh = sichtbare Höhe mit eingeblendeten Browser-Leisten (Handy) */
+    position: relative; height: 100vh; height: 100svh; min-height: 30rem; color: #fff; overflow: hidden; display: grid; align-items: end;
     background: #2a221b var(--trip-hero, none) center / cover no-repeat;
 }
 .trip-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .25) 0%, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / .72) 100%); }
@@ -144,7 +145,7 @@
 /* Contaos layout.css setzt .block { overflow: hidden } – das verhindert das Anpinnen (sticky) */
 .block:has(.trip-journey) { overflow: visible; }
 .trip-mapcol { position: sticky; top: calc(var(--trip-bar-h) + 2.75rem); height: calc(100vh - var(--trip-bar-h) - 2.75rem); }
-.trip-map { position: absolute; inset: 0; background: var(--trip-sand); }
+.trip .trip-map { position: absolute; inset: 0; /* stärker als .maplibregl-map { position: relative }, egal in welcher Reihenfolge die Stylesheets laden */ background: var(--trip-sand); }
 .trip-map__fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 2.5rem; color: var(--trip-muted); text-align: center; }
 .trip-map__consent { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: .75rem; padding: 1.5rem; text-align: center; font-size: .875rem; color: var(--trip-ink); background: var(--trip-sand); }
 .trip-map__consent[hidden] { display: none; }
@@ -317,8 +318,13 @@
 /* ---------- Mobil: Karte als Band oben ---------- */
 @media (max-width: 56.25rem) {
     .trip { --trip-map-h: 25svh; }  /* Karte oben angepinnt, höchstens ein Viertel der Höhe */
-    .trip-hero__inner { grid-template-columns: 1fr; gap: .625rem; padding-bottom: 2.5rem; }
-    .trip-hero__route { order: -1; max-width: 16.25rem; }
+    .trip-hero__inner { grid-template-columns: 1fr; gap: .625rem; padding-top: 4.5rem; padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0rem)); }
+    .trip-hero__route { order: -1; max-width: 9rem; }
+    .trip-hero__title { font-size: clamp(2.5rem, 11vw, 4rem); }
+    .trip-hero__teaser { font-size: 1rem; margin-bottom: 1rem; }
+    .trip-facts { gap: .375rem 1.5rem; margin-bottom: 1rem; }
+    .trip-facts b { font-size: 1.5rem; }
+    .trip-start { margin-top: 1rem; padding: .75rem 1.25rem; font-size: .9375rem; }
     .trip-journey { display: block; }
     .trip-mapcol { height: var(--trip-map-h); z-index: 6; border-bottom: .0625rem solid var(--trip-line); }
     .trip-map__consent { place-content: start stretch; justify-items: start; grid-template-columns: 1fr auto; gap: .25rem .625rem; padding: .5rem .75rem; text-align: left; font-size: .7188rem; line-height: 1.35; }
@@ -332,6 +338,7 @@
     /* Handy: unten liegt die Leiste „Tag …“ – Quellenangabe nach oben links */
     .trip-mapcol .maplibregl-ctrl-bottom-right { top: 0; bottom: auto; left: 0; right: 3rem; }
     .trip-mapcol .maplibregl-ctrl-bottom-left { bottom: auto; top: 0; }
+    .trip .maplibregl-ctrl-attrib { font-size: .625rem; line-height: 1.35; }
     .trip-log { border-right: 0; }
     .trip-day__head { top: calc(var(--trip-bar-h) + 2.75rem + var(--trip-map-h)); }
     .trip-point { scroll-margin-top: calc(var(--trip-bar-h) + 2.75rem + var(--trip-map-h) + 3rem); }
@@ -409,3 +416,9 @@
 .trip.is-scrolling .trip-lead img, .trip.is-scrolling .trip-gallery__item img { transition: none; transform: none; }
 .trip.is-scrolling [data-trip-media] { pointer-events: none; }
 @media (hover: none) { .trip-lead:hover img, .trip-gallery__item:hover img { transform: none; } }
+
+/* Niedrige Bildschirme (Handy quer, kleine Telefone): Kopf kompakter, damit er in eine Bildschirmhöhe passt */
+@media (max-height: 45rem) {
+    .trip-hero__teaser { display: none; }
+    .trip-chips { display: none; }
+}
