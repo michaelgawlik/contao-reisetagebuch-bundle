@@ -171,10 +171,13 @@
         const pad = () => (isMobile() ? { top: 30, bottom: 60, left: 30, right: 30 } : { top: 100, bottom: 120, left: 40, right: 40 });
 
         /* Datenschutz: Die Karte lädt Stil, Kacheln und Schriften von fremden Servern – erst nach Zustimmung.
-           Zustimmung: Klick auf „Karte laden“, gemerkt in localStorage (trip-map-consent), oder von außen
+           Zustimmung: Klick auf „Karte laden“, gemerkt im Cookie consent_map=1 (ein Jahr), oder von außen
            (z. B. eine Cookie-Verwaltung) per window.reisetagebuch.allowMap() bzw. Ereignis „trip:map-consent“. */
-        const consentKey = 'trip-map-consent';
-        const remembered = () => { try { return localStorage.getItem(consentKey) === '1'; } catch (e) { return false; } };
+        // Cookie statt localStorage, damit eine Datenschutzseite den Status zeigen und ändern kann
+        const consentCookie = 'consent_map';
+        const remembered = () => document.cookie.split('; ').includes(consentCookie + '=1');
+        const remember = (on) => { document.cookie = consentCookie + (on ? '=1; max-age=31536000' : '=; max-age=0') + '; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); };
+        try { if (localStorage.getItem('trip-map-consent') === '1') { remember(true); } localStorage.removeItem('trip-map-consent'); } catch (e) { /* frühere Version: localStorage übernehmen */ }
         const consentEl = $('[data-trip-map-consent]'), revokeEl = $('[data-trip-map-revoke]');
         let mapStarted = false;
         function startMap() {
@@ -265,11 +268,11 @@
             if (window.reisetagebuch?.mapAllowed || remembered()) startMap();
             else if (consentEl) consentEl.hidden = false;
             $('[data-trip-map-allow]')?.addEventListener('click', () => {
-                if ($('[data-trip-map-remember]')?.checked) { try { localStorage.setItem(consentKey, '1'); } catch (e) { /* privater Modus */ } }
+                if ($('[data-trip-map-remember]')?.checked) remember(true);
                 startMap();
             });
             document.addEventListener('trip:map-consent', startMap);
-            revokeEl?.addEventListener('click', () => { try { localStorage.removeItem(consentKey); } catch (e) { /* egal */ } revokeEl.hidden = true; });
+            revokeEl?.addEventListener('click', () => { remember(false); revokeEl.hidden = true; });
         }
 
         /* ---------- Bezug Bericht/Medien ↔ Karte ---------- */
