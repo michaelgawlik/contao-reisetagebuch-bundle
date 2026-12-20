@@ -102,11 +102,11 @@
     background: #2a221b var(--trip-hero, none) center / cover no-repeat;
 }
 .trip-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .25) 0%, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / .72) 100%); }
-.trip-hero__inner { position: relative; z-index: 1; padding: clamp(6rem, 14vh, 9rem) clamp(1rem, 4vw, 3.5rem) clamp(3.5rem, 9vh, 6rem); max-width: 87.5rem; width: 100%; margin: 0 auto;
+.trip-hero__inner { position: relative; z-index: 1; padding: clamp(5rem, 11vh, 7.5rem) clamp(1rem, 4vw, 3.5rem) clamp(2.5rem, 7vh, 5rem); max-width: 87.5rem; width: 100%; margin: 0 auto;
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(17.5rem, 26.25rem); gap: 2.5rem; align-items: end; }
 .trip-hero__crumbs { font-size: .875rem; opacity: .85; margin-bottom: .625rem; }
 .trip-hero__crumbs a { text-decoration: none; }
-.trip-hero__title { font: 700 clamp(3.5rem, 10vw, 8.5rem)/.9 var(--trip-serif); margin: 0 0 1.125rem; letter-spacing: -.02em; }
+.trip-hero__title { font: 700 clamp(2.75rem, 7vw, 6.25rem)/.95 var(--trip-serif); margin: 0 0 1rem; letter-spacing: -.02em; }
 .trip-hero__teaser { font-size: clamp(1.125rem, 1.6vw, 1.375rem); max-width: 38ch; margin: 0 0 1.625rem; opacity: .95; }
 .trip-facts { display: flex; flex-wrap: wrap; gap: .625rem 2.125rem; list-style: none; margin: 0 0 1.375rem; padding: 0; }
 .trip-facts b { display: block; font: 700 1.875rem/1.1 var(--trip-serif); }
@@ -121,7 +121,7 @@
 .trip-route { width: 100%; height: auto; overflow: visible; }
 .trip-hero--home .trip-hero__title a { color: inherit; text-decoration: none; }
 .trip-hero--home .trip-start { text-decoration: none; }
-.trip-hero--home .trip-hero__title { font-size: clamp(2.75rem, 8vw, 7rem); overflow-wrap: break-word; }
+.trip-hero--home .trip-hero__title { overflow-wrap: break-word; }
 .trip-hero__last { display: grid; gap: .125rem; }
 .trip-hero__last small { font-size: .8125rem; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
 .trip-hero__last b { font: 700 clamp(1.375rem, 2.2vw, 1.875rem)/1.15 var(--trip-serif); }
@@ -352,7 +352,7 @@
 /* ---------- Variante „Noir“: Schwarz und Signalrot, Didot/Bodoni ----------
    Einschalten: im Modul unter Experten-Einstellungen die CSS-Klasse „noir“ eintragen.
    Tags: Weiß und Tinte mit Signalrot; nachts: Schwarz und Signalrot. */
-.trip.noir, .trip-list.noir {
+.trip.noir, .trip-list.noir, .trip-home.noir {
     --trip-paper: #fbfbfa;
     --trip-sand: #f0efed;
     --trip-line: #dedbd7;
