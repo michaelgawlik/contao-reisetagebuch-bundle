@@ -42,7 +42,6 @@ $GLOBALS['TL_LANG']['MSC']['trip_theme_system'] = 'Like the device';
 $GLOBALS['TL_LANG']['MSC']['trip_map_consent'] = 'The map is loaded from third-party servers (%s), which receive your IP address.';
 $GLOBALS['TL_LANG']['MSC']['trip_map_load'] = 'Load map';
 $GLOBALS['TL_LANG']['MSC']['trip_map_remember'] = 'Always load the map (cookie for one year)';
-$GLOBALS['TL_LANG']['MSC']['trip_map_revoke'] = 'Stop loading the map automatically';
 $GLOBALS['TL_LANG']['MSC']['trip_travelling_now'] = 'On the road';
 $GLOBALS['TL_LANG']['MSC']['trip_latest'] = 'Latest trip';
 $GLOBALS['TL_LANG']['MSC']['trip_last_point'] = 'Latest';

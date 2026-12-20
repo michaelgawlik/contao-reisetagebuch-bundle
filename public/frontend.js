@@ -178,13 +178,12 @@
         const remembered = () => document.cookie.split('; ').includes(consentCookie + '=1');
         const remember = (on) => { document.cookie = consentCookie + (on ? '=1; max-age=31536000' : '=; max-age=0') + '; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); };
         try { if (localStorage.getItem('trip-map-consent') === '1') { remember(true); } localStorage.removeItem('trip-map-consent'); } catch (e) { /* frühere Version: localStorage übernehmen */ }
-        const consentEl = $('[data-trip-map-consent]'), revokeEl = $('[data-trip-map-revoke]');
+        const consentEl = $('[data-trip-map-consent]');
         let mapStarted = false;
         function startMap() {
             if (mapStarted) return;
             mapStarted = true;
             if (consentEl) consentEl.hidden = true;
-            if (revokeEl) revokeEl.hidden = !remembered();
             if (mapEl && ml) {
                 bounds = coords.reduce((b, c) => b.extend(c), new ml.LngLatBounds(coords[0], coords[0]));
                 try {
@@ -272,7 +271,6 @@
                 startMap();
             });
             document.addEventListener('trip:map-consent', startMap);
-            revokeEl?.addEventListener('click', () => { remember(false); revokeEl.hidden = true; });
         }
 
         /* ---------- Bezug Bericht/Medien ↔ Karte ---------- */
