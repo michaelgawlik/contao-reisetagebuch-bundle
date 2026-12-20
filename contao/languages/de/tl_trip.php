@@ -17,10 +17,10 @@ $GLOBALS['TL_LANG']['tl_trip']['heroImage'] = ['Titelbild', 'Leer = erstes Bild 
 $GLOBALS['TL_LANG']['tl_trip']['types'] = ['Reisearten', 'Einzelne Reisepunkte können abweichen. Für den Filter zählen beide.'];
 $GLOBALS['TL_LANG']['tl_trip']['countries'] = ['Länder', 'Aus den veröffentlichten Reisepunkten berechnet.'];
 $GLOBALS['TL_LANG']['tl_trip']['startDate'] = ['Beginn', 'Datum des ersten Reisepunkts. Danach werden Reisen sortiert.'];
-$GLOBALS['TL_LANG']['tl_trip']['filterTypes'] = ['Reisearten für den Filter', 'Reiseart der Reise plus abweichende Reisearten der Punkte.'];
+$GLOBALS['TL_LANG']['tl_trip']['filterTypes'] = ['Reisearten (Reise und Punkte)', 'Reiseart der Reise plus abweichende Reisearten der Punkte.'];
 $GLOBALS['TL_LANG']['tl_trip']['published'] = ['Reise veröffentlichen', 'Die Reise auf der Seite zeigen.'];
 
 $GLOBALS['TL_LANG']['tl_trip']['companion_legend'] = 'Wer war dabei?';
 $GLOBALS['TL_LANG']['tl_trip']['companions'] = ['Mitreisende der Reise', 'Wer die ganze Reise dabei war. Einzelne Reisepunkte können eigene Mitreisende haben. Neue über das Stift-Symbol oder unter Reisetagebuch › Mitreisende.'];
-$GLOBALS['TL_LANG']['tl_trip']['filterCompanions'] = ['Mitreisende für den Filter', 'Mitreisende der Reise plus die der veröffentlichten Reisepunkte.'];
+$GLOBALS['TL_LANG']['tl_trip']['filterCompanions'] = ['Mitreisende', 'Mitreisende der Reise plus die der veröffentlichten Reisepunkte.'];
 $GLOBALS['TL_LANG']['tl_trip']['statusSwitch'] = 'Status: %s – klicken für „%s“';

@@ -104,7 +104,6 @@ $GLOBALS['TL_DCA']['tl_trip'] = [
             'sql' => ['type' => 'binary', 'length' => 16, 'fixed' => true, 'notnull' => false],
         ],
         'types' => [
-            'filter' => true,
             'inputType' => 'checkbox',
             'foreignKey' => 'tl_trip_type.title',
             'eval' => ['multiple' => true, 'tl_class' => 'clr'],
@@ -113,7 +112,6 @@ $GLOBALS['TL_DCA']['tl_trip'] = [
         ],
         // Mitreisende der ganzen Reise (globale Liste tl_trip_companion). Punkte können eigene haben.
         'companions' => [
-            'filter' => true,
             'inputType' => 'select',
             'foreignKey' => 'tl_trip_companion.name',
             'eval' => ['multiple' => true, 'chosen' => true, 'tl_class' => 'clr wizard'],
@@ -136,12 +134,17 @@ $GLOBALS['TL_DCA']['tl_trip'] = [
         ],
         // Abgeleitet: Reisearten der Reise ∪ abweichende Reisearten der veröffentlichten Punkte
         'filterTypes' => [
-            'inputType' => 'text',
-            'eval' => ['readonly' => true, 'doNotCopy' => true, 'tl_class' => 'clr'],
+            'filter' => true,
+            'inputType' => 'checkbox',
+            'foreignKey' => 'tl_trip_type.title',
+            'eval' => ['multiple' => true, 'disabled' => true, 'doNotCopy' => true, 'tl_class' => 'clr'],
             'sql' => ['type' => 'blob', 'length' => AbstractMySQLPlatform::LENGTH_LIMIT_BLOB, 'notnull' => false],
         ],
         // Abgeleitet: Mitreisende der Reise ∪ Mitreisende der veröffentlichten Punkte
         'filterCompanions' => [
+            'filter' => true,
+            'foreignKey' => 'tl_trip_companion.name',
+            'eval' => ['multiple' => true, 'doNotCopy' => true],
             'sql' => ['type' => 'blob', 'length' => AbstractMySQLPlatform::LENGTH_LIMIT_BLOB, 'notnull' => false],
         ],
         'published' => [

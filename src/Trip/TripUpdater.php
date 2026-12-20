@@ -88,8 +88,9 @@ class TripUpdater implements ResetInterface
         $this->connection->update('tl_trip', [
             'countries' => serialize($summary->countries),
             'startDate' => $summary->startDate,
-            'filterTypes' => serialize($summary->filterTypes),
-            'filterCompanions' => serialize($summary->filterCompanions),
+            // als Strings serialisiert – so findet Contaos Backend-Filter sie (LIKE '%"3"%')
+            'filterTypes' => serialize(array_map('strval', $summary->filterTypes)),
+            'filterCompanions' => serialize(array_map('strval', $summary->filterCompanions)),
         ], ['id' => $tripId]);
 
         $this->replaceRelations('tl_trip_trip_type', 'trip_id', $tripId, 'type_id', $tripTypes);
