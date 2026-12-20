@@ -57,14 +57,14 @@
 
 /* Umschalter Hell / Dunkel / System */
 .trip, .trip-list, .trip-home { position: relative; }
-.trip-theme { position: absolute; top: .875rem; right: .875rem; z-index: 30; display: inline-flex; gap: .125rem; padding: .1875rem; border-radius: 6.1875rem;
-    background: var(--trip-surface); color: var(--trip-ink); border: .0625rem solid var(--trip-line); box-shadow: 0 .25rem 1rem var(--trip-shadow); }
+.trip-theme { position: absolute; top: .875rem; right: .875rem; z-index: 30; display: inline-flex; gap: 0; color: var(--trip-ink); }
 .trip-theme[hidden] { display: none; }
-.trip-theme button { display: grid; place-items: center; width: 2.125rem; height: 2.125rem; padding: 0; border: 0; border-radius: 50%;
-    background: none; color: var(--trip-muted); cursor: pointer; transition: background .2s, color .2s; }
-.trip-theme button:hover { color: var(--trip-ink); }
-.trip-theme button[aria-pressed="true"] { background: var(--trip-accent); color: var(--trip-on-accent); }
-.trip-theme button:focus-visible { outline: .125rem solid var(--trip-accent); outline-offset: .125rem; }
+.trip-theme button { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0; border: 0; border-radius: 50%;
+    background: none; color: inherit; opacity: .5; cursor: pointer; transition: opacity .2s; }
+.trip-theme button svg { width: 1rem; height: 1rem; }
+.trip-theme button:hover { opacity: .85; }
+.trip-theme button[aria-pressed="true"] { opacity: 1; }
+.trip-theme button:focus-visible { outline: .125rem solid var(--trip-accent, currentColor); outline-offset: .125rem; }
 .trip-theme__label { position: absolute; width: .0625rem; height: .0625rem; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .trip-list .trip-theme { top: clamp(1.25rem, 4vw, 3rem); right: clamp(1rem, 4vw, 3.5rem); }
 
@@ -101,7 +101,7 @@
     background: #2a221b var(--trip-hero, none) center / cover no-repeat;
 }
 .trip-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .25) 0%, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / .72) 100%); }
-.trip-hero__inner { position: relative; z-index: 1; padding: 0 1.75rem 3.5rem; max-width: 87.5rem; width: 100%; margin: 0 auto;
+.trip-hero__inner { position: relative; z-index: 1; padding: clamp(6rem, 14vh, 9rem) clamp(1rem, 4vw, 3.5rem) clamp(3.5rem, 9vh, 6rem); max-width: 87.5rem; width: 100%; margin: 0 auto;
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(17.5rem, 26.25rem); gap: 2.5rem; align-items: end; }
 .trip-hero__crumbs { font-size: .875rem; opacity: .85; margin-bottom: .625rem; }
 .trip-hero__crumbs a { text-decoration: none; }
@@ -317,7 +317,7 @@
 /* ---------- Mobil: Karte als Band oben ---------- */
 @media (max-width: 56.25rem) {
     .trip { --trip-map-h: 25svh; }  /* Karte oben angepinnt, höchstens ein Viertel der Höhe */
-    .trip-hero__inner { grid-template-columns: 1fr; gap: .625rem; padding-bottom: 2.25rem; }
+    .trip-hero__inner { grid-template-columns: 1fr; gap: .625rem; padding-bottom: 2.5rem; }
     .trip-hero__route { order: -1; max-width: 16.25rem; }
     .trip-journey { display: block; }
     .trip-mapcol { height: var(--trip-map-h); z-index: 6; border-bottom: .0625rem solid var(--trip-line); }
@@ -398,7 +398,6 @@
 .noir .trip-filter__field.is-set .trip-filter__label { color: var(--trip-muted); }
 .noir .trip-card__badge.is-live::before { background: var(--trip-accent); }
 .noir .trip-start { color: var(--trip-on-accent); font-size: 1.1875rem; font-weight: 700; } /* große Schrift: ≥ 4,5:1 */
-.noir .trip-theme button[aria-pressed="true"] { background: var(--trip-ink); color: var(--trip-paper); }
 
 /* ---------- Ruhiges Scrollen (gegen Flackern) ----------
    backdrop-filter auf angepinnten Leisten wird beim Scrollen ständig neu gezeichnet (v. a. Safari),
