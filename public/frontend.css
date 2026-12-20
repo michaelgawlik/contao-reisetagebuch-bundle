@@ -163,6 +163,8 @@
 .trip-timeline { position: absolute; left: 1.125rem; right: 1.125rem; bottom: 1.125rem; z-index: 3; padding: .625rem 1rem .375rem;
     background: rgb(255 255 255 / .92); backdrop-filter: blur(.625rem); border-radius: .875rem; box-shadow: 0 .5rem 1.875rem var(--trip-shadow); }
 .trip-timeline svg { width: 100%; height: 3.375rem; display: block; overflow: visible; }
+/* Quellenangabe der Karte (Pflicht) nie verdecken: unten über die Zeitleiste heben */
+.trip-mapcol .maplibregl-ctrl-bottom-left, .trip-mapcol .maplibregl-ctrl-bottom-right { bottom: 5.75rem; }
 .trip-timeline .base { stroke: var(--trip-line); stroke-width: 4; stroke-linecap: round; }
 .trip-timeline .done { stroke: var(--trip-accent); stroke-width: 4; stroke-linecap: round; }
 .trip-timeline .tick { stroke: var(--trip-tick); stroke-width: 1; }
@@ -327,6 +329,9 @@
     .trip-now__day { font-size: 1.125rem; }
     .trip-now__meta { font-size: .75rem; }
     .trip-timeline { display: none; }
+    /* Handy: unten liegt die Leiste „Tag …“ – Quellenangabe nach oben links */
+    .trip-mapcol .maplibregl-ctrl-bottom-right { top: 0; bottom: auto; left: 0; right: 3rem; }
+    .trip-mapcol .maplibregl-ctrl-bottom-left { bottom: auto; top: 0; }
     .trip-log { border-right: 0; }
     .trip-day__head { top: calc(var(--trip-bar-h) + 2.75rem + var(--trip-map-h)); }
     .trip-point { scroll-margin-top: calc(var(--trip-bar-h) + 2.75rem + var(--trip-map-h) + 3rem); }
